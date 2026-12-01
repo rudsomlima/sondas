@@ -43,10 +43,22 @@ export interface SondeHubLastFrame {
   type?: string
 }
 
+// No servidor, o CloudFront do SondeHub responde 403 ao User-Agent padrão do
+// fetch do Node ("node"). Foi o que parou os avisos de pouso a partir de
+// 29/11/2026: sem o SondeHub o cron não vê a sonda depois que ela some do feed
+// ao vivo. Toda chamada a api.v2.sondehub.org passa por aqui. No navegador o
+// User-Agent é o dele mesmo (mudar poderia exigir preflight de CORS).
+export function sondeHubFetch(url: string, init: RequestInit = {}): Promise<Response> {
+  if (typeof window !== 'undefined') return fetch(url, init)
+  const headers = new Headers(init.headers)
+  if (!headers.has('User-Agent')) headers.set('User-Agent', 'sondas-monitor/1.0')
+  return fetch(url, { ...init, headers })
+}
+
 export async function fetchSondeHubLastFrames(): Promise<Map<string, SondeHubLastFrame>> {
   // /sondes returns one latest frame per serial and is substantially smaller
   // than polling the rate-limited, high-resolution /sondes/telemetry feed.
-  const res = await fetch('https://api.v2.sondehub.org/sondes?last=43200', { cache: 'no-store' })
+  const res = await sondeHubFetch('https://api.v2.sondehub.org/sondes?last=43200', { cache: 'no-store' })
   if (!res.ok) throw new Error(`Erro ${res.status} ao consultar sondehub.org`)
   return latestFramesFromResponse(await res.json())
 }
@@ -112,7 +124,7 @@ function latestFramesFromResponse(data: unknown): Map<string, SondeHubLastFrame>
 }
 
 async function fetchSondeHubSiteFrames(stationId: string, lastSeconds = 3 * 24 * 3600) {
-  const res = await fetch(
+  const res = await sondeHubFetch(
     `https://api.v2.sondehub.org/sondes/site/${encodeURIComponent(stationId)}?last=${lastSeconds}`,
     { cache: 'no-store' },
   )
@@ -123,7 +135,7 @@ async function fetchSondeHubSiteFrames(stationId: string, lastSeconds = 3 * 24 *
 async function fetchSondeHubNearbyFrames(lat: number, lon: number, radiusKm: number, lastSeconds: number) {
   const url = `https://api.v2.sondehub.org/sondes?lat=${lat}&lon=${lon}` +
     `&distance=${Math.round(radiusKm * 1000)}&last=${lastSeconds}`
-  const res = await fetch(url, { cache: 'no-store' })
+  const res = await sondeHubFetch(url, { cache: 'no-store' })
   if (!res.ok) throw new Error(`Erro ${res.status} ao consultar área no sondehub.org`)
   return latestFramesFromResponse(await res.json())
 }
@@ -257,7 +269,7 @@ interface NearbySondeApiFrame {
  * o fetch precisa seguir o redirecionamento (padrão do navegador).
  */
 export async function fetchSondeHubRawFrames(serial: string): Promise<RawSondeFrame[]> {
-  const res = await fetch(`https://api.v2.sondehub.org/sonde/${encodeURIComponent(serial)}`, { cache: 'no-store' })
+  const res = await sondeHubFetch(`https://api.v2.sondehub.org/sonde/${encodeURIComponent(serial)}`, { cache: 'no-store' })
   if (!res.ok) throw new Error(`Erro ${res.status} ao consultar os quadros da sonda no sondehub.org`)
   const data: unknown = await res.json()
   const list: any[] = Array.isArray(data) ? data : Object.values(data ?? {})
@@ -288,7 +300,7 @@ export async function fetchNearbySondes(
 ): Promise<NearbySonde[]> {
   const url = `https://api.v2.sondehub.org/sondes?lat=${lat}&lon=${lon}` +
     `&distance=${Math.round(radiusKm * 1000)}&last=${lastSeconds}`
-  const res = await fetch(url, { cache: 'no-store' })
+  const res = await sondeHubFetch(url, { cache: 'no-store' })
   if (!res.ok) throw new Error(`Erro ${res.status} ao consultar sondehub.org`)
   const data: Record<string, NearbySondeApiFrame | Record<string, NearbySondeApiFrame>> = await res.json()
 

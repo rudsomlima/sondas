@@ -12,6 +12,7 @@
  * (com cache em localStorage) e no cron do servidor (cache só em memória).
  */
 import type { Launch, LaunchPosition } from './types'
+import { sondeHubFetch } from './sondehub'
 
 export interface SondeRecovery {
   serial: string
@@ -84,7 +85,7 @@ export async function fetchRecoveryDirect(serial: string): Promise<SondeRecovery
 }
 
 async function fetchOne(serial: string): Promise<SondeRecovery | null> {
-  const res = await fetch(`https://api.v2.sondehub.org/recovered?serial=${encodeURIComponent(serial)}`, { cache: 'no-store' })
+  const res = await sondeHubFetch(`https://api.v2.sondehub.org/recovered?serial=${encodeURIComponent(serial)}`, { cache: 'no-store' })
   if (!res.ok) throw new Error(`Erro ${res.status} ao consultar recuperação no sondehub.org`)
   const data: unknown = await res.json()
   if (!Array.isArray(data) || data.length === 0) return null

@@ -8,7 +8,7 @@
  *  - fetchArchiveTrajectory: bucket S3 sondehub-history (voos antigos; o
  *    arquivo pode estar resumido a poucos frames — a análise tolera).
  */
-import { fetchSondeHubArchiveFramesForDay, SondeHubFrame } from './sondehub'
+import { fetchSondeHubArchiveFramesForDay, sondeHubFetch, SondeHubFrame } from './sondehub'
 import { haversineKm, bearingDeg } from './geo'
 
 export interface TrajectoryPoint {
@@ -66,7 +66,7 @@ export async function fetchLiveTrajectory(serial: string): Promise<TrajectoryPoi
   const cached = trajectoryCache.get(serial)
   if (cached) return cached
 
-  const res = await fetch(`https://api.v2.sondehub.org/sonde/${encodeURIComponent(serial)}`, { cache: 'no-store' })
+  const res = await sondeHubFetch(`https://api.v2.sondehub.org/sonde/${encodeURIComponent(serial)}`, { cache: 'no-store' })
   if (!res.ok) throw new Error(`Erro ${res.status} ao consultar trajetória no sondehub.org`)
   const frames: SondeHubFrame[] = await res.json()
   const points = frames

@@ -129,6 +129,16 @@ Backups feitos na migração: `Caddyfile.bak-pre-sondas` e
 - Memória: Sondas (~200 MB) + solplanet (~250 MB) numa máquina de 1 GB. Se um
   dos dois ficar lento, olhe `free -m`, `docker stats` e o swap.
 
+## SondeHub 403 (sem aviso de pouso)
+
+Desde 29/11/2026 12:02 UTC o CloudFront do SondeHub responde **403** ao
+User-Agent padrão do `fetch` do Node (`node`). Sintoma: os avisos de lançamento
+continuam (vêm do receptor e do radiosondy.info), os de pouso param, e o log
+repete `SondeHub indisponível: Error: Erro 403`. Por isso toda chamada do
+servidor ao SondeHub usa `sondeHubFetch` (`app/lib/sondehub.ts`), que envia
+`sondas-monitor/1.0`. Um `curl` na VM não reproduz o bloqueio: teste de dentro
+do container (`sudo docker logs --since 10m sondas-sondas-1`).
+
 ## Diagnóstico rápido
 
 ```bash
