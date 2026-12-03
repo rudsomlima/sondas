@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { AlertTriangle, Save, RotateCw, Loader2, CheckCircle2, XCircle, Download, Upload } from 'lucide-react'
 import type { RdzConfig } from '@/app/lib/rdzConfig'
 import { isSensitiveKey, parseConfigTxt, configTxtFromChanges } from '@/app/lib/rdzConfig'
-import { RDZ_CONFIG_SECTIONS } from '@/app/lib/rdzConfigSections'
+import { RDZ_CONFIG_SECTIONS, REPORT_INTERVAL_KEY, reportIntervalSeconds, reportIntervalToDevice } from '@/app/lib/rdzConfigSections'
 import PowerConfigEditor from './PowerConfigEditor'
 import QrgListEditor from './QrgListEditor'
 import { parseQrgList, validateQrg } from '@/app/lib/qrg'
@@ -93,6 +93,12 @@ export default function FullConfigEditor({ config, loadedAt, applying, applyErro
       if (onPowerChanges && POWER_KEYS.has(key)) onPowerChanges(powerDraftOf(next))
       return next
     })
+  }
+
+  // O que vai pro receptor: intervalo de report na unidade do firmware instalado.
+  function toDevice(pending: Record<string, string>): Record<string, string> {
+    if (!(REPORT_INTERVAL_KEY in pending)) return pending
+    return { ...pending, [REPORT_INTERVAL_KEY]: reportIntervalToDevice(pending[REPORT_INTERVAL_KEY], config[REPORT_INTERVAL_KEY]) }
   }
 
   const hasChanges = Object.keys(changes).length > 0
@@ -215,7 +221,11 @@ export default function FullConfigEditor({ config, loadedAt, applying, applyErro
               {present.map(fieldMeta => {
                 const { key, label, kind, needsReboot } = fieldMeta
                 const sensitive = isSensitiveKey(key)
-                const raw = config[key] ?? ''
+                // Intervalo de report: mostrado em segundos mesmo com firmware
+                // antigo (que guarda ms) — ver reportIntervalToDevice.
+                const raw = key === REPORT_INTERVAL_KEY
+                  ? String(reportIntervalSeconds(config[key]) ?? config[key] ?? '')
+                  : config[key] ?? ''
                 const redacted = sensitive && raw === REDACTED
                 const value = changes[key] ?? (redacted ? '' : raw)
                 return (
@@ -243,7 +253,7 @@ export default function FullConfigEditor({ config, loadedAt, applying, applyErro
 
       <div className="mt-4 pt-4 border-t border-border flex flex-wrap items-center gap-2">
         <button
-          onClick={() => onApply(changes, 'live')}
+          onClick={() => onApply(toDevice(changes), 'live')}
           disabled={!hasChanges || applying || blocked}
           className="flex items-center gap-2 px-4 py-2 bg-blue-600 rounded-md text-sm text-white hover:bg-blue-700 transition-all disabled:opacity-50"
         >
@@ -251,7 +261,7 @@ export default function FullConfigEditor({ config, loadedAt, applying, applyErro
           Aplicar agora
         </button>
         <button
-          onClick={() => onApply(changes, 'reboot')}
+          onClick={() => onApply(toDevice(changes), 'reboot')}
           disabled={!hasChanges || applying || blocked}
           className="flex items-center gap-2 px-4 py-2 bg-surface border border-border rounded-md text-sm text-white hover:border-border-strong transition-all disabled:opacity-50"
           title="Grava a mudança e reinicia o receptor em seguida — necessário pros campos marcados 'reinício'"

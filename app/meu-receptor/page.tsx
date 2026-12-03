@@ -16,6 +16,7 @@ import PowerBoostPanel from './components/PowerBoostPanel'
 import ReceptionQualityPanel from './components/ReceptionQualityPanel'
 import { CollapsibleSection } from './components/Collapsible'
 import type { RdzConfig } from '@/app/lib/rdzConfig'
+import { reportIntervalSeconds } from '@/app/lib/rdzConfigSections'
 
 export default function MeuReceptorPage() {
   const [config, setConfigState] = useState<AppSettings>(DEFAULT_SETTINGS)
@@ -33,12 +34,12 @@ export default function MeuReceptorPage() {
   }, [])
 
   const firmwareConfig = useFirmwareConfig()
-  // Cadência real do receptor (mqtt.report_interval, ms) — quando a config já
+  // Cadência real do receptor (mqtt.report_interval: segundos no firmware novo,
+  // ms no antigo — reportIntervalSeconds resolve) — quando a config já
   // carregou, usa ela pro polling de live status em vez do default fixo (não
   // faz sentido checar mais rápido do que ele de fato reporta).
-  const reportIntervalMs = firmwareConfig.config?.['mqtt.report_interval']
-    ? Number(firmwareConfig.config['mqtt.report_interval'])
-    : undefined
+  const reportIntervalS = reportIntervalSeconds(firmwareConfig.config?.['mqtt.report_interval'])
+  const reportIntervalMs = reportIntervalS !== undefined ? reportIntervalS * 1000 : undefined
   const receiver = useReceiver(reportIntervalMs && isFinite(reportIntervalMs) ? reportIntervalMs : undefined)
 
   // Callsign e posição têm uma fonte só: o firmware (sondehub.callsign,

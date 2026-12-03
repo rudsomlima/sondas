@@ -8,7 +8,7 @@
  */
 import type { RdzSleep, RdzPower } from './mqtt'
 
-// Report HTTP chega no cadenciamento de mqtt.report_interval (default 60s),
+// Report HTTP chega no cadenciamento de mqtt.report_interval (segundos, default 60),
 // não ~1s como o MQTT antigo — janela de frescor generosa evita marcar
 // "offline"/"sondehub" à toa entre dois reports.
 export const LIVE_FRESH_MS = 5 * 60_000

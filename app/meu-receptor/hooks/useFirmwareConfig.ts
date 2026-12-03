@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { getSettings } from '@/app/lib/settings'
 import { RdzConfig, parseConfigJson } from '@/app/lib/rdzConfig'
 import { computeCfgAuth, randomReqId } from '@/app/lib/cfgAuth'
+import { reportIntervalSeconds } from '@/app/lib/rdzConfigSections'
 
 // Único canal: HTTP direto (funciona de qualquer lugar, inclusive pelo site
 // publicado em https://) — ver conn-cfg.cpp/cfgchannel.cpp no firmware.
@@ -123,7 +124,7 @@ export function useFirmwareConfig(): FirmwareConfigState {
   // a própria config carrega (não faz sentido checar mais rápido do que o
   // receptor de fato reporta); antes disso, ou se o campo não vier, cai no
   // default.
-  const reportIntervalMs = Number(config?.['mqtt.report_interval'])
+  const reportIntervalMs = (reportIntervalSeconds(config?.['mqtt.report_interval']) ?? NaN) * 1000
   const snapshotPollMs = isFinite(reportIntervalMs) && reportIntervalMs > 0
     ? Math.min(MAX_SNAPSHOT_POLL_MS, Math.max(MIN_SNAPSHOT_POLL_MS, reportIntervalMs))
     : DEFAULT_SNAPSHOT_POLL_MS

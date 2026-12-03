@@ -30,6 +30,35 @@ export interface RdzConfigSectionMeta {
 const f = (key: string, label: string, kind: RdzFieldKind, needsReboot?: boolean): RdzConfigFieldMeta =>
   ({ key, label, kind, needsReboot })
 
+/**
+ * mqtt.report_interval é em SEGUNDOS desde o firmware dev20261203.1; até
+ * dev20261110.x era em ms. O firmware novo converte sozinho valor >= 1000
+ * (formato antigo), mas o ANTIGO leria "60" como 60 ms e reportaria sem
+ * pausa. Por isso o app descobre a unidade pelo próprio valor guardado no
+ * receptor (>= 1000 = firmware antigo, em ms) e converte na ida e na volta.
+ */
+export const REPORT_INTERVAL_KEY = 'mqtt.report_interval'
+
+/** O receptor ainda guarda o intervalo em ms (firmware antigo). */
+export function reportIntervalIsLegacyMs(raw: string | undefined): boolean {
+  const n = Number(raw)
+  return Number.isFinite(n) && n >= 1000
+}
+
+/** Intervalo em segundos, qualquer que seja a unidade do firmware. */
+export function reportIntervalSeconds(raw: string | undefined): number | undefined {
+  const n = Number(raw)
+  if (!raw || !Number.isFinite(n) || n <= 0) return undefined
+  return n >= 1000 ? Math.round(n / 1000) : n
+}
+
+/** Valor digitado em segundos → o que o firmware instalado entende. */
+export function reportIntervalToDevice(seconds: string, currentRaw: string | undefined): string {
+  const n = Number(seconds)
+  if (!Number.isFinite(n) || n <= 0 || n >= 1000) return seconds
+  return reportIntervalIsLegacyMs(currentRaw) ? String(Math.round(n * 1000)) : String(Math.round(n))
+}
+
 export const RDZ_CONFIG_SECTIONS: RdzConfigSectionMeta[] = [
   {
     label: 'Geral',
@@ -106,7 +135,7 @@ export const RDZ_CONFIG_SECTIONS: RdzConfigSectionMeta[] = [
     label: 'Identidade e canais HTTP diretos',
     fields: [
       f('mqtt.prefix', 'Identidade do receptor — usada em toda URL/chave dos canais HTTP diretos', 'string'),
-      f('mqtt.report_interval', 'Intervalo de report periódico (ms)', 'int'),
+      f('mqtt.report_interval', 'Intervalo de report periódico (segundos)', 'int'),
       f('mqtt.siteurl', 'Endereço do app (ex.: https://seuapp.vercel.app) — mesmo campo pra report de bateria/sleep/power, config remota e auto-OTA. Vazio desliga tudo.', 'string'),
     ],
   },

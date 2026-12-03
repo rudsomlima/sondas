@@ -262,6 +262,11 @@ Mesmo padrão de fila em 3 partes, usado tanto para config quanto para telas
   campo (int, string de tamanho N, lista, double) vivem em
   `rdzConfigSections.ts`, que também é onde uma chave de config nova do
   firmware precisa ser registrada pra aparecer no editor (ex.: `ota.auto`).
+- `mqtt.report_interval` é em **segundos** desde o firmware `dev20261203.1`
+  (antes, ms). O firmware novo converte sozinho valor >= 1000; o antigo leria
+  "60" como 60 ms. Por isso o editor mostra segundos e, na ida, converte pela
+  unidade do valor guardado no receptor (`reportIntervalToDevice`); quem
+  precisar do intervalo usa `reportIntervalSeconds`, nunca o valor cru.
 - `MultiFreqConfigEditor.tsx`: seção "Várias frequências" (campos `rx.alternate`,
   `rx.altframes`, `rx.altscan`, `rx.landlock`) — modo ficar na primeira /
   revezar por tempo / por quadros, prévia do revezamento e trava de pouso. Ver
