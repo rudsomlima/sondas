@@ -26,7 +26,13 @@ export async function POST(req: NextRequest) {
     const pmu   = body?.pmu   ? parseRdzPmu(JSON.stringify(body.pmu))     : null
     const sleep = body?.sleep ? parseRdzSleep(JSON.stringify(body.sleep)) : null
     const power = body?.power ? parseRdzPower(JSON.stringify(body.power)) : null
-    const net   = body?.net   ? parseRdzNet(JSON.stringify(body.net))     : null
+    // O firmware (reportPmu, conn-report.cpp) manda "sh" — envio ao SondeHub —
+    // no NÍVEL DE CIMA do corpo, ao lado de "net", não dentro dele. Junta aqui
+    // pro parseRdzNet achar; sem isso os contadores nunca eram gravados.
+    const netRaw = body?.net && typeof body.net === 'object'
+      ? (body.sh && !body.net.sh ? { ...body.net, sh: body.sh } : body.net)
+      : null
+    const net   = netRaw ? parseRdzNet(JSON.stringify(netRaw)) : null
     const boot  = body?.boot  ? parseRdzBoot(JSON.stringify(body.boot))   : null
     const now = Date.now()
     const otaFail = body?.ota_fail ? parseRdzOtaFail(JSON.stringify(body.ota_fail), now) : null
