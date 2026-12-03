@@ -83,7 +83,8 @@ export function useLaunchLandingWatcher(todayFlights: TodayFlight[], station: St
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           event, sondeNumber: f.sondeNumber, lat: f.lat, lon: f.lon, altitude: f.altitude,
-          climbing: f.climbing, frequencyMHz: f.frequencyMHz, source: f.source, lastReceiver: f.lastReceiver,
+          climbing: f.climbing, velH: f.velH, heading: f.heading,
+          frequencyMHz: f.frequencyMHz, source: f.source, lastReceiver: f.lastReceiver,
           lastReportUtc: f.lastReportUtc,
           stationId: station.id, stationName: station.name, stationLat: station.lat, stationLon: station.lon,
         }),

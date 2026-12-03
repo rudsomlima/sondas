@@ -37,6 +37,8 @@ export const LIVE_STALE_MS = 10 * 60 * 1000
 // em memória, em vez de refazer o fetch de ~350KB por estação.
 export interface SondeHubLastFrame {
   lat: number; lon: number; alt: number; vel_v: number; reportDate: Date
+  // Vento no quadro (m/s e graus) — pra projetar o pouso (estimateLanding).
+  vel_h?: number; heading?: number
   // Quem subiu o quadro mais recente (= de quem foi o último sinal recebido).
   uploaderCallsign?: string
   frequency?: number
@@ -78,6 +80,8 @@ export function filterSondeHubFlights(
       sondeNumber: serial,
       altitude: last.alt,
       climbing: last.vel_v,
+      velH: last.vel_h,
+      heading: last.heading,
       lat: last.lat,
       lon: last.lon,
       lastReportUtc: toReportStr(last.reportDate),
@@ -115,6 +119,8 @@ function latestFramesFromResponse(data: unknown): Map<string, SondeHubLastFrame>
     if (Number.isNaN(reportDate.getTime())) continue
     out.set(serial, {
       lat: last.lat, lon: last.lon, alt: last.alt ?? 0, vel_v: last.vel_v ?? 0, reportDate,
+      vel_h: typeof last.vel_h === 'number' ? last.vel_h : undefined,
+      heading: typeof last.heading === 'number' ? last.heading : undefined,
       uploaderCallsign: typeof last.uploader_callsign === 'string' && last.uploader_callsign.trim() ? last.uploader_callsign.trim() : undefined,
       frequency: typeof last.frequency === 'number' ? last.frequency : undefined,
       type: typeof last.type === 'string' ? last.type : undefined,

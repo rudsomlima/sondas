@@ -13,7 +13,7 @@ import type { TelegramMessageTemplateKey, TelegramMessageTemplates } from './tel
 
 export const DEFAULT_MESSAGE_TEMPLATES: Record<TelegramMessageTemplateKey, string> = {
   launch: '{header}\n{stationLine}\n{timeLine}\n{positionLine}\n{altitudeLine}\n{firstSignalLine}\n{climbingLine}\n{frequencyLine}\n{sourceLine}\n{receiverLine}\n{distanceLine}\n{linksLine}',
-  landing: '{header}\n{stationLine}\n{timeLine}\n{positionLine}\n{landingCityLine}\n{altitudeLine}\n{climbingLine}\n{frequencyLine}\n{sourceLine}\n{receiverLine}\n{distanceLine}\n{areaLine}\n{linksLine}',
+  landing: '{header}\n{stationLine}\n{timeLine}\n{landingEstimateLine}\n{positionLine}\n{landingCityLine}\n{altitudeLine}\n{climbingLine}\n{frequencyLine}\n{sourceLine}\n{receiverLine}\n{distanceLine}\n{areaLine}\n{linksLine}',
   receiverOffline: '{offlineHeader}\n{offlineBody}',
   receiverOnline: '{onlineHeader}',
   lowBattery: '{lowBatteryHeader}\n{lowBatteryBody}',
@@ -56,22 +56,49 @@ export interface EventMessageParams {
   firstAltitude?: number
   firstFrameUtc?: string // "YYYY-MM-DD HH:mm:ssz"
   firstReceiver?: string
+  // Vento no último quadro (m/s, graus) — entrada da estimativa de pouso.
+  velH?: number
+  heading?: number
+  // Preenchido por notifyFlightEvent quando o pouso foi calculado a partir do
+  // último quadro (estimateLanding). lat/lon já vêm projetados nesse caso.
+  landing?: {
+    atUtc: string // "YYYY-MM-DD HH:mm:ssz", toque no chão estimado
+    lastAltitude: number
+    lastReportUtc: string
+    fallSeconds: number
+    positionProjected: boolean
+    isEstimate: boolean // último sinal acima de 500 m: estimativa de verdade
+  }
+}
+
+function formatFall(seconds: number): string {
+  const s = Math.round(seconds)
+  return s < 90 ? `${s} s` : `${Math.round(s / 60)} min`
 }
 
 export function buildEventText(p: EventMessageParams, templates?: TelegramMessageTemplates): string {
   const hasPos = typeof p.lat === 'number' && typeof p.lon === 'number'
   const hasStationPos = typeof p.stationLat === 'number' && typeof p.stationLon === 'number'
 
+  const est = p.event === 'landing' ? p.landing : undefined
   const header = p.event === 'launch'
     ? `🚀 <b>Sonda ${escapeHtml(p.sondeNumber)} lançada</b>`
-    : `🪂 <b>Sonda ${escapeHtml(p.sondeNumber)} pousou</b>`
+    : `🪂 <b>Sonda ${escapeHtml(p.sondeNumber)} pousou${est?.isEstimate ? ' (estimado)' : ''}</b>`
+  const landingTime = est ? est.atUtc : p.lastReportUtc
   const values: Record<string, string> = {
     header,
     stationLine: p.stationName ? `📡 Estação: ${escapeHtml(String(p.stationName))}${p.stationId ? ` (${escapeHtml(String(p.stationId))})` : ''}` : '',
-    timeLine: p.lastReportUtc ? `🕒 ${formatGmt3(p.lastReportUtc)} (GMT-3)` : '',
+    timeLine: landingTime ? `🕒 ${formatGmt3(landingTime)} (GMT-3${est?.isEstimate ? ', estimado' : ''})` : '',
     positionLine: hasPos ? `📍 ${p.lat!.toFixed(5)}, ${p.lon!.toFixed(5)}` : '',
-    altitudeLine: typeof p.altitude === 'number' ? `⬆️ Altitude: ${Math.round(p.altitude)} m` : '',
+    altitudeLine: typeof p.altitude === 'number'
+      ? `⬆️ ${est?.isEstimate ? 'Altitude do último sinal' : 'Altitude'}: ${Math.round(p.altitude)} m` : '',
     firstSignalLine: '', climbingLine: '', frequencyLine: '', sourceLine: '', receiverLine: '', distanceLine: '', areaLine: '', linksLine: '', landingCityLine: '',
+    landingEstimateLine: '',
+  }
+  if (est?.isEstimate) {
+    values.landingEstimateLine = `🧮 Sinal perdido a ${Math.round(est.lastAltitude)} m às ${formatGmt3(est.lastReportUtc).slice(11)}; ` +
+      `chão ~${formatFall(est.fallSeconds)} depois` +
+      (est.positionProjected ? ', posição projetada pelo vento' : ', posição do último sinal')
   }
   if (p.event === 'launch' && p.firstFrameUtc && typeof p.firstAltitude === 'number') {
     values.firstSignalLine = `🥇 Primeiro sinal: ${Math.round(p.firstAltitude)} m às ${formatGmt3(p.firstFrameUtc).slice(11)}` +
@@ -100,12 +127,17 @@ export function buildEventText(p: EventMessageParams, templates?: TelegramMessag
   const isOldUneditedLandingDefault = p.event === 'landing' && savedTemplate === LEGACY_DEFAULT_LANDING_TEMPLATE
   const template = (isOldUneditedLandingDefault ? '' : savedTemplate) || DEFAULT_MESSAGE_TEMPLATES[p.event]
   const rendered = renderTemplate(template, values)
-  // Modelos de pouso salvos antes da inclusão deste bloco ainda precisam
-  // mostrar o município na legenda da foto quando ele estiver disponível.
-  if (p.event === 'landing' && values.landingCityLine && !template.includes('{landingCityLine}')) {
-    return `${rendered}\n${values.landingCityLine}`
+  // Modelos de pouso salvos antes da inclusão destes blocos ainda precisam
+  // mostrar o município e o aviso de estimativa quando existirem — sem a
+  // linha da estimativa, um pouso calculado pareceria confirmado.
+  let out = rendered
+  if (p.event === 'landing' && values.landingEstimateLine && !template.includes('{landingEstimateLine}')) {
+    out = `${out}\n${values.landingEstimateLine}`
   }
-  return rendered
+  if (p.event === 'landing' && values.landingCityLine && !template.includes('{landingCityLine}')) {
+    out = `${out}\n${values.landingCityLine}`
+  }
+  return out
 }
 
 // Nome amigável indisponível no servidor (knownReceivers só guarda o prefix

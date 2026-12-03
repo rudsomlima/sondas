@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import { Send, Save, CheckCircle2, XCircle, Loader2, MapPin, Trash2, Rocket, PlaneLanding, Search, Radio, BatteryWarning, GripVertical, Plus, X, Clock, Mountain, Trophy, TrendingUp, Ruler, Link2, Star, Wifi, FileText, ChevronDown, RotateCcw, Building2 } from 'lucide-react'
+import { Send, Save, CheckCircle2, XCircle, Loader2, MapPin, Trash2, Rocket, PlaneLanding, Search, Radio, BatteryWarning, GripVertical, Plus, X, Clock, Mountain, Trophy, TrendingUp, Ruler, Link2, Star, Wifi, FileText, ChevronDown, RotateCcw, Building2, Calculator } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { Station, DEFAULT_STATION, getSelectedStation, SOUTH_AMERICA_STATIONS } from '@/app/lib/stations'
 import { useSelectedStations } from '@/app/lib/useSelectedStations'
@@ -601,6 +601,7 @@ const EVENT_TEMPLATE_TOKENS: TemplateToken[] = [
   { key: 'timeLine', label: 'Horário', icon: Clock, style: 'violet' },
   { key: 'positionLine', label: 'Coordenadas', icon: MapPin, style: 'rose' },
   { key: 'landingCityLine', label: 'Cidade do pouso', icon: Building2, style: 'green' },
+  { key: 'landingEstimateLine', label: 'Pouso estimado', icon: Calculator, style: 'yellow' },
   { key: 'altitudeLine', label: 'Altitude', icon: Mountain, style: 'orange' },
   { key: 'firstSignalLine', label: 'Primeiro sinal', icon: Trophy, style: 'yellow' },
   { key: 'climbingLine', label: 'Subida / descida', icon: TrendingUp, style: 'green' },
@@ -646,6 +647,7 @@ const TEMPLATE_PREVIEW_VALUES: Record<string, string> = {
   timeLine: '🕒 12:34:56 (GMT-3)',
   positionLine: '📍 -5.90, -35.20',
   landingCityLine: '🏙️ Localidade: Natal-RN',
+  landingEstimateLine: '🧮 Sinal perdido a 2.172 m às 22:33:33; chão ~8 min depois, posição projetada pelo vento',
   altitudeLine: '⬆️ Altitude: 850 m',
   firstSignalLine: '🥇 Primeiro sinal: 720 m às 12:32 (RX-CASA)',
   climbingLine: '📈 Subida: +5.2 m/s',
@@ -702,7 +704,7 @@ function MessageTemplateEditor({ label, templateKey, value, canTest, enabled, on
   const [testResult, setTestResult] = useState<{ ok: boolean; text: string } | null>(null)
   const blocks = value ? value.split('\n') : []
   const tokens = templateKey === 'launch' || templateKey === 'landing'
-    ? EVENT_TEMPLATE_TOKENS.filter(token => templateKey === 'landing' || token.key !== 'landingCityLine')
+    ? EVENT_TEMPLATE_TOKENS.filter(token => templateKey === 'landing' || (token.key !== 'landingCityLine' && token.key !== 'landingEstimateLine'))
     : (ALERT_TEMPLATE_TOKENS[templateKey] ?? [])
   const tokenByKey = new Map(tokens.map(token => [token.key, token]))
   const landing = templateKey === 'landing'
@@ -714,6 +716,7 @@ function MessageTemplateEditor({ label, templateKey, value, canTest, enabled, on
   const previewLines = blocks
     .map(line => line.replace(/\{([a-zA-Z]+)\}/g, (token, key: string) => sampleValues[key] ?? token))
     .filter(line => line.trim().length > 0)
+  if (landing && !value.includes('{landingEstimateLine}')) previewLines.push(sampleValues.landingEstimateLine)
   if (landing && !value.includes('{landingCityLine}')) previewLines.push(sampleValues.landingCityLine)
 
   function writeBlocks(next: string[]) { onChange(next.join('\n')) }

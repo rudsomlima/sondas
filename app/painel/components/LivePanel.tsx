@@ -1,7 +1,7 @@
 'use client'
 
 import { Wind, Loader2, Sun, Moon, Antenna, MapPinOff, Radio } from 'lucide-react'
-import { flightStatus, FLIGHT_STATUS_LABEL, type TodayFlight } from '@/app/lib/radiosondy'
+import { flightStatus, estimateLanding, FLIGHT_STATUS_LABEL, type TodayFlight } from '@/app/lib/radiosondy'
 import { isDaytime, formatGmt3, formatGmt3Date, launchDisplayTime } from '@/app/lib/launchUtils'
 import { STATUS_COLORS } from '@/app/lib/tokens'
 import { formatDistance, bearingToCardinal } from '@/app/lib/geo'
@@ -53,6 +53,10 @@ export default function LivePanel({
             {todayFlights.map(f => {
               const isSelected = selected?.serial === f.sondeNumber
               const status = flightStatus(f)
+              const est = status === 'landed' && f.source !== 'radiosondy' ? estimateLanding(f) : null
+              const estTitle = est?.isEstimate
+                ? `Pouso estimado: sinal perdido a ${Math.round(est.fromAltitude).toLocaleString('pt-BR')} m, chão ~${Math.round(est.fallSeconds / 60)} min depois (${new Date(est.atMs).toLocaleTimeString('pt-BR', { timeZone: 'America/Fortaleza', hour: '2-digit', minute: '2-digit' })})`
+                : undefined
               return (
                 <button
                   key={f.sondeNumber}
@@ -68,11 +72,11 @@ export default function LivePanel({
                 >
                   <div className="flex items-center gap-1.5 flex-wrap">
                     <span className={`text-xs font-semibold flex items-center gap-1 ${
-                      f.isLive ? 'text-live pulse-soft' : status === 'signal-lost' ? 'text-yellow-400' : 'text-green-400'
+                      status === 'landed' ? 'text-green-400' : f.isLive ? 'text-live pulse-soft' : status === 'signal-lost' ? 'text-yellow-400' : 'text-green-400'
                     }`}
-                      title={status === 'signal-lost' ? 'Parou de transmitir ainda descendo, longe do chão — pouso não confirmado' : undefined}>
+                      title={status === 'signal-lost' ? 'Parou de transmitir ainda descendo, longe do chão — pouso ainda não estimado' : estTitle}>
                       <Wind size={11} />
-                      {FLIGHT_STATUS_LABEL[status]}
+                      {FLIGHT_STATUS_LABEL[status]}{est?.isEstimate ? ' (est.)' : ''}
                     </span>
                     <span className="text-xs text-emerald-400 mono">{Math.round(f.altitude).toLocaleString('pt-BR')} m</span>
                     <span className={`text-[9px] mono ${f.source === 'sondehub' || f.source === 'radiosondy-approx' ? 'text-yellow-400' : 'text-faint'}`}

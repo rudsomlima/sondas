@@ -18,7 +18,7 @@ export async function POST(req: NextRequest) {
   try { body = await req.json() } catch { return NextResponse.json({ error: 'JSON inválido' }, { status: 400 }) }
 
   const {
-    event, sondeNumber, lat, lon, altitude, climbing, frequencyMHz, source, lastReceiver, lastReportUtc,
+    event, sondeNumber, lat, lon, altitude, climbing, velH, heading, frequencyMHz, source, lastReceiver, lastReportUtc,
     stationId, stationName, stationLat, stationLon,
   } = body ?? {}
   if ((event !== 'launch' && event !== 'landing') || typeof sondeNumber !== 'string' || !sondeNumber) {
@@ -27,6 +27,8 @@ export async function POST(req: NextRequest) {
 
   const r = await notifyFlightEvent({
     event, sondeNumber, lat, lon, altitude, climbing, frequencyMHz, source, lastReceiver, lastReportUtc,
+    velH: typeof velH === 'number' ? velH : undefined,
+    heading: typeof heading === 'number' ? heading : undefined,
     stationId, stationName, stationLat, stationLon,
   })
   if (!r.ok) return NextResponse.json({ error: r.error }, { status: 502 })

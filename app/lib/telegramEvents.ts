@@ -5,12 +5,42 @@
  * (markNotifiedIfNew) garante uma só mensagem por evento mesmo com as duas
  * fontes detectando a mesma transição. Servidor-only.
  */
-import { readTelegramSettings, readGeofences, markNotifiedIfNew } from './blobStore'
+import { readTelegramSettings, readGeofences, markNotifiedIfNew, unmarkNotified } from './blobStore'
 import { sendTelegramMessage, sendTelegramPhoto } from './telegramClient'
 import { findMatchingGeofence } from './geofence'
 import { lookupLandingPlace, renderStaticMapPng, type MapMarker } from './staticMap'
 import { buildEventText, type EventMessageParams } from './telegramMessage'
 import { fetchSondeHubRawFrames } from './sondehub'
+import { estimateLanding, toReportStr } from './radiosondy'
+
+/**
+ * Pouso estimado a partir do último quadro (ver estimateLanding): troca a
+ * posição pela projetada e o horário pelo do toque no chão. Não mexe em
+ * pouso confirmado pelo radiosondy.info (a posição já é a da recuperação).
+ */
+function withLandingEstimate(p: EventMessageParams): EventMessageParams {
+  if (p.event !== 'landing' || p.source === 'radiosondy') return p
+  if (typeof p.lat !== 'number' || typeof p.lon !== 'number' || !p.lastReportUtc) return p
+  if (typeof p.altitude !== 'number' || typeof p.climbing !== 'number') return p
+  const est = estimateLanding({
+    altitude: p.altitude, climbing: p.climbing, lat: p.lat, lon: p.lon,
+    lastReportUtc: p.lastReportUtc, velH: p.velH, heading: p.heading,
+  })
+  if (!est) return p
+  return {
+    ...p,
+    lat: est.lat,
+    lon: est.lon,
+    landing: {
+      atUtc: toReportStr(new Date(est.atMs)),
+      lastAltitude: p.altitude,
+      lastReportUtc: p.lastReportUtc,
+      fallSeconds: est.fallSeconds,
+      positionProjected: est.positionProjected,
+      isEstimate: est.isEstimate,
+    },
+  }
+}
 
 export type EventNotifyResult =
   | { ok: true; sent: boolean; reason?: string }
@@ -52,7 +82,8 @@ async function fetchFirstFrame(
   }
 }
 
-export async function notifyFlightEvent(p: EventMessageParams): Promise<EventNotifyResult> {
+export async function notifyFlightEvent(input: EventMessageParams): Promise<EventNotifyResult> {
+  const p = withLandingEstimate(input)
   const settings = await readTelegramSettings()
   if (!settings?.enabled || !settings.botToken || !settings.chatId) {
     return { ok: true, sent: false, reason: 'telegram desativado ou não configurado' }
@@ -85,6 +116,11 @@ export async function notifyFlightEvent(p: EventMessageParams): Promise<EventNot
   if (hasPos) {
     const markers: MapMarker[] = [{ lat, lon, color: p.event === 'launch' ? '#22c55e' : '#ef4444', label: p.event === 'landing' ? landingCity : undefined }]
     if (hasStationPos) markers.push({ lat: stationLat, lon: stationLon, color: '#3b82f6' })
+    // Pouso projetado: marca também onde o sinal sumiu (cinza), pra quem for
+    // buscar ver de onde a estimativa partiu.
+    if (p.landing?.positionProjected && typeof input.lat === 'number' && typeof input.lon === 'number') {
+      markers.push({ lat: input.lat, lon: input.lon, color: '#9ca3af' })
+    }
     const png = await renderStaticMapPng({ centerLat: lat, centerLon: lon, markers, ...(landingPlace?.atSea ? { zoom: 3 } : {}) })
     sendResult = png
       ? await sendTelegramPhoto(settings.botToken, settings.chatId, png, text)
@@ -95,6 +131,11 @@ export async function notifyFlightEvent(p: EventMessageParams): Promise<EventNot
     sendResult = await sendTelegramMessage(settings.botToken, settings.chatId, text)
   }
 
-  if (!sendResult.ok) return { ok: false, error: sendResult.error ?? 'falha ao enviar' }
+  // Envio falhou: desfaz a marcação, senão o dedup "queimava" o evento e o
+  // próximo ciclo do cron (2 min) nunca tentava de novo — aviso perdido.
+  if (!sendResult.ok) {
+    await unmarkNotified(p.sondeNumber, p.event).catch(() => {})
+    return { ok: false, error: sendResult.error ?? 'falha ao enviar' }
+  }
   return { ok: true, sent: true }
 }

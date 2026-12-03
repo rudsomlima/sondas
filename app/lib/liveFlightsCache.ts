@@ -10,7 +10,7 @@
  */
 import { SOUTH_AMERICA_STATIONS, DEFAULT_STATION } from './stations'
 import {
-  fetchLiveFlights, fetchRadiosondyFeatures, flightStatus, matchesStartplace, matchesStartplaceExact,
+  fetchLiveFlights, fetchRadiosondyFeatures, flightStatus, landingTimeMs, matchesStartplace, matchesStartplaceExact,
   parsePopupTelemetry, toReportStr, type TodayFlight,
 } from './radiosondy'
 import { fetchSondeHubLastFrames, filterSondeHubFlights, type SondeHubLastFrame } from './sondehub'
@@ -113,7 +113,13 @@ export async function refreshLiveFlightsCache(): Promise<LiveFlightsCacheSummary
         const inRange = new Map<string, TodayFlight>()
         for (const f of flights) if (haversineKm(station.lat, station.lon, f.lat, f.lon) <= radiusKm) inRange.set(f.sondeNumber, f)
         for (const f of filterSondeHubFlights(sondeHubFrames, station.lat, station.lon, today, radiusKm)) {
-          if (!inRange.has(f.sondeNumber)) inRange.set(f.sondeNumber, f)
+          const existing = inRange.get(f.sondeNumber)
+          if (!existing) inRange.set(f.sondeNumber, f)
+          // Feed do radiosondy.info não traz vento: completa com o do SondeHub
+          // pra estimativa de pouso conseguir projetar a posição.
+          else if (existing.velH === undefined && f.velH !== undefined) {
+            inRange.set(f.sondeNumber, { ...existing, velH: f.velH, heading: f.heading })
+          }
         }
         await notifyRecentEvents(station, [...inRange.values()])
       }
@@ -137,6 +143,22 @@ function reportAgeMs(f: TodayFlight): number {
   return Date.now() - new Date(f.lastReportUtc.replace(/z$/i, '').replace(' ', 'T') + 'Z').getTime()
 }
 
+// Sondas vistas DESCENDO em algum ciclo anterior do cron (serial → quando).
+// Só em memória: serve pra reconhecer "pousou e segue transmitindo do chão"
+// (vel. ~0, altitude baixa) sem confundir com sonda na rampa antes do
+// lançamento. Perder isto num reinício só faz esse caso voltar à regra antiga
+// (pouso declarado 10 min depois do último sinal).
+const DESCENDING_SEEN_TTL_MS = 12 * 60 * 60_000
+const g = globalThis as unknown as { __sondasDescendingSeen?: Map<string, number> }
+const descendingSeen = g.__sondasDescendingSeen ??= new Map<string, number>()
+
+function withDescentMemory(f: TodayFlight): TodayFlight {
+  const now = Date.now()
+  for (const [serial, at] of descendingSeen) if (now - at > DESCENDING_SEEN_TTL_MS) descendingSeen.delete(serial)
+  if (f.climbing <= -1.5) descendingSeen.set(f.sondeNumber, now)
+  return descendingSeen.has(f.sondeNumber) ? { ...f, wasDescending: true } : f
+}
+
 async function notifyRecentEvents(station: { id: string; name: string; lat: number; lon: number }, flights: TodayFlight[]) {
   // Sonda velha reaparecendo (achada e religada em outro lugar) não é
   // lançamento nem pouso: o feed do radiosondy.info a devolve com a data de
@@ -145,15 +167,21 @@ async function notifyRecentEvents(station: { id: string; name: string; lat: numb
   // quem sabe do voo original. Ver app/lib/reappearance.ts.
   const records = await findRecords(flights.map(f => f.sondeNumber)).catch(() => new Map())
   const { flights: real } = splitTodayFlights(flights, records)
-  for (const f of real) {
+  for (const raw of real) {
+    const f = withDescentMemory(raw)
     const age = reportAgeMs(f)
+    const status = flightStatus(f)
     let event: 'launch' | 'landing' | null = null
-    if (f.isLive && age < LAUNCH_MAX_AGE_MS) event = 'launch'
-    else if (flightStatus(f) === 'landed' && age < LANDING_MAX_AGE_MS) event = 'landing'
+    // Lançamento só enquanto sobe: uma sonda já pousada (estimativa) que ainda
+    // aparece "ao vivo" não pode virar aviso de lançamento atrasado.
+    if (f.isLive && status !== 'landed' && age < LAUNCH_MAX_AGE_MS) event = 'launch'
+    // Idade do POUSO (estimado quando o sinal sumiu no ar), não do último sinal.
+    else if (status === 'landed' && Date.now() - landingTimeMs(f) < LANDING_MAX_AGE_MS) event = 'landing'
     if (!event) continue
     try {
       const r = await notifyFlightEvent({
         event, sondeNumber: f.sondeNumber, lat: f.lat, lon: f.lon, altitude: f.altitude, climbing: f.climbing,
+        velH: f.velH, heading: f.heading,
         frequencyMHz: f.frequencyMHz, source: f.source, lastReceiver: f.lastReceiver, lastReportUtc: f.lastReportUtc,
         stationId: station.id, stationName: station.name, stationLat: station.lat, stationLon: station.lon,
       })

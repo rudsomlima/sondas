@@ -64,6 +64,28 @@ dinâmicos são escapados antes da substituição.
 Modelos de pouso antigos sem `{landingCityLine}` exibem a localidade no fim
 da legenda da foto quando a busca reversa consegue identificá-la.
 
+## Pouso estimado
+
+Muitas vezes nenhum receptor ouve a sonda até o chão: à noite o último sinal
+de Natal costuma vir a 2-3 km de altura. Nesse caso o app calcula o pouso a
+partir do último sinal (altura, velocidade de descida e vento) e avisa quando
+esse horário passa. A mensagem diz **"pousou (estimado)"**, o horário é o do
+toque no chão calculado e o bloco `{landingEstimateLine}` (etiqueta "Pouso
+estimado") explica de onde veio a conta:
+
+> 🧮 Sinal perdido a 2172 m às 22:33:33; chão ~15 min depois, posição
+> projetada pelo vento
+
+No mapa da foto o pino cinza é onde o sinal sumiu; o vermelho, o pouso
+projetado. Modelos salvos sem `{landingEstimateLine}` recebem essa linha no
+fim, para um pouso calculado nunca parecer confirmado. Quando o último sinal
+já veio perto do chão (abaixo de 500 m) o aviso sai sem a marcação de
+estimativa, logo no ciclo seguinte do cron (2 min), sem esperar 10 min sem
+sinal.
+
+Se o envio ao Telegram falhar, o aviso não fica marcado como enviado: o
+próximo ciclo tenta de novo.
+
 ## Imagem de pouso
 
 O mapa estático é montado em `app/lib/staticMap.ts` com tiles do OpenStreetMap.

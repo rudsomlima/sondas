@@ -122,10 +122,10 @@ export default function LiveCard({
                   <div key={f.sondeNumber} className="flex flex-col">
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <span className={`text-xs font-semibold flex items-center gap-1 ${
-                        f.isLive ? 'text-red-400' : flightStatus(f) === 'signal-lost' ? 'text-yellow-400' : 'text-green-400'
+                        flightStatus(f) === 'landed' ? 'text-green-400' : f.isLive ? 'text-red-400' : flightStatus(f) === 'signal-lost' ? 'text-yellow-400' : 'text-green-400'
                       }`}>
                         <Wind size={11} />
-                        {f.isLive
+                        {f.isLive && flightStatus(f) !== 'landed'
                           ? (f.climbing >= 0 ? 'Em voo (subindo)' : 'Em voo (descendo)')
                           : FLIGHT_STATUS_LABEL[flightStatus(f)]}
                       </span>

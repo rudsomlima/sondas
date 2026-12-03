@@ -1013,6 +1013,18 @@ export async function markNotifiedIfNew(sondeNumber: string, event: 'launch' | '
   return wasNew
 }
 
+/** Desfaz markNotifiedIfNew quando o envio falhou, pra o próximo ciclo
+ *  tentar de novo (mesma regra dos alertas do receptor). */
+export async function unmarkNotified(sondeNumber: string, event: 'launch' | 'landing'): Promise<void> {
+  const key = `${sondeNumber}:${event}`
+  await updateJsonConditional<NotifyStateFile>(NOTIFY_STATE_KEY, () => ({ notified: {} }), current => {
+    if (!(key in current.notified)) return null
+    const notified = { ...current.notified }
+    delete notified[key]
+    return { notified }
+  })
+}
+
 // Estado dos alertas de "meu receptor" (offline / bateria baixa), checado
 // pelo poller do servidor (app/lib/receiverAlerts.ts, via /api/poll) — ao
 // contrário do dedup acima (evento pontual), offline/bateria são NÍVEIS: só

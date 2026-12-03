@@ -115,6 +115,15 @@ export interface TodayFlight {
   // Quem subiu o último quadro (só vem do SondeHub) e frequência — opcionais.
   lastReceiver?: string
   frequencyMHz?: number
+  // Vento no último quadro (só vem do SondeHub): velocidade horizontal em m/s
+  // e rumo em graus. Usados pra projetar onde a sonda chega ao chão
+  // (estimateLanding) quando o sinal some ainda no ar.
+  velH?: number
+  heading?: number
+  // Quem chama viu esta sonda descendo num ciclo anterior (o cron guarda isso
+  // em memória). Separa "pousou e segue transmitindo do chão" de "ainda na
+  // rampa, antes do lançamento" — os dois têm altitude baixa e vel. ~0.
+  wasDescending?: boolean
 }
 
 export type FlightStatus = 'climbing' | 'descending' | 'landed' | 'signal-lost'
@@ -126,14 +135,109 @@ export type FlightStatus = 'climbing' | 'descending' | 'landed' | 'signal-lost'
 // radiosondy.info, último frame perto do chão ou já sem velocidade vertical.
 // Não usa só a altitude absoluta: em estações altas (La Paz ~4.000 m) uma
 // sonda no chão fica bem acima de qualquer limiar fixo.
-const LANDED_MAX_ALT_M = 500
+//
+// Desde 2026-12 há também o pouso ESTIMADO (estimateLanding): sonda descendo
+// cujo último quadro, projetado até o chão, já deveria ter chegado lá. Cobre
+// os voos noturnos em que o último receptor perde a sonda a 2-3 km (X2933059,
+// X3043557 — ficavam "sinal perdido" pra sempre e o pouso nunca era avisado)
+// e evita esperar os 10 min de LIVE_STALE_MS pra declarar o pouso.
+export const LANDED_MAX_ALT_M = 500
 const LANDED_MAX_VSPEED_MS = 1.5
 
-export function flightStatus(f: TodayFlight): FlightStatus {
-  if (f.isLive) return f.climbing >= 0 ? 'climbing' : 'descending'
+// Escala de altura da densidade do ar (m). A velocidade de queda de um
+// paraquedas é proporcional a 1/√densidade, e a densidade cresce ~e^(-h/H)
+// pra baixo — então a sonda desacelera ao descer. Integrando dh/v(h) do
+// último quadro até o chão: t = 2H/v0 · (e^(Δh/2H) − 1). Conferido contra
+// voos reais de Natal (corte simulado a 3 km): erro típico de 1-2 min, quase
+// sempre pra MAIS (aviso um pouco atrasado, nunca adiantado demais).
+const DENSITY_SCALE_HEIGHT_M = 7238
+// Abaixo disso a "descida" do último quadro é ruído de uma sonda parada.
+const MIN_DESCENT_MS = LANDED_MAX_VSPEED_MS
+// Acima disso de altura restante, o vento do último quadro não diz nada sobre
+// o vento perto do chão: mantém a posição do último sinal em vez de projetar.
+const MAX_EXTRAPOLATE_ALT_M = 6000
+
+export interface LandingEstimate {
+  /** Instante estimado do toque no chão (ms desde a época). */
+  atMs: number
+  /** Posição estimada do pouso (projetada pelo vento do último quadro, ou a
+   *  do último sinal quando não há vento/altura demais pra projetar). */
+  lat: number
+  lon: number
+  /** Altitude do último quadro e quantos segundos de queda faltavam. */
+  fromAltitude: number
+  fallSeconds: number
+  /** true = a posição foi projetada; false = é a do último sinal. */
+  positionProjected: boolean
+  /** true = o último sinal veio acima do limiar de pouso (LANDED_MAX_ALT_M):
+   *  o pouso é uma estimativa de verdade, não só o último quadro já no chão. */
+  isEstimate: boolean
+}
+
+type LandingInput = Pick<TodayFlight, 'altitude' | 'climbing' | 'lat' | 'lon' | 'lastReportUtc' | 'velH' | 'heading'>
+
+function reportMs(lastReportUtc: string): number {
+  return new Date(lastReportUtc.replace(/z$/i, '').replace(' ', 'T') + 'Z').getTime()
+}
+
+function destinationPoint(lat: number, lon: number, bearingDeg: number, meters: number): [number, number] {
+  const R = 6371000
+  const d = meters / R, b = bearingDeg * Math.PI / 180
+  const p1 = lat * Math.PI / 180, l1 = lon * Math.PI / 180
+  const p2 = Math.asin(Math.sin(p1) * Math.cos(d) + Math.cos(p1) * Math.sin(d) * Math.cos(b))
+  const l2 = l1 + Math.atan2(Math.sin(b) * Math.sin(d) * Math.cos(p1), Math.cos(d) - Math.sin(p1) * Math.sin(p2))
+  return [p2 * 180 / Math.PI, ((l2 * 180 / Math.PI + 540) % 360) - 180]
+}
+
+/**
+ * Quando e onde uma sonda em DESCIDA chega ao chão, a partir do último quadro
+ * (altitude, velocidade vertical e vento). null se ela não está descendo.
+ * O chão é tomado como o nível do mar: em estação alta (La Paz ~4.000 m) a
+ * estimativa sai tarde, nunca cedo — e lá a regra de velocidade ~0 segue
+ * pegando o pouso real.
+ */
+export function estimateLanding(f: LandingInput): LandingEstimate | null {
+  const t0 = reportMs(f.lastReportUtc)
+  if (!Number.isFinite(t0) || !Number.isFinite(f.altitude) || !Number.isFinite(f.climbing)) return null
+  if (f.climbing > -MIN_DESCENT_MS) return null
+  const v0 = Math.abs(f.climbing)
+  const dh = Math.max(0, f.altitude)
+  const H = DENSITY_SCALE_HEIGHT_M
+  const fallSeconds = (2 * H / v0) * (Math.exp(dh / (2 * H)) - 1)
+  const canProject = typeof f.velH === 'number' && f.velH > 0 && typeof f.heading === 'number' && dh <= MAX_EXTRAPOLATE_ALT_M
+  const [lat, lon] = canProject ? destinationPoint(f.lat, f.lon, f.heading!, f.velH! * fallSeconds) : [f.lat, f.lon]
+  return {
+    atMs: t0 + fallSeconds * 1000,
+    lat, lon,
+    fromAltitude: f.altitude,
+    fallSeconds,
+    positionProjected: canProject,
+    isEstimate: f.altitude >= LANDED_MAX_ALT_M,
+  }
+}
+
+export function flightStatus(f: TodayFlight, nowMs = Date.now()): FlightStatus {
+  const est = estimateLanding(f)
+  const reachedGround = !!est && est.atMs <= nowMs
+  if (f.isLive) {
+    // Último quadro já no chão (ou a projeção dele já chegou lá): pousada sem
+    // esperar os 10 min sem sinal. `wasDescending` cobre a sonda que segue
+    // transmitindo do chão (vel. ~0) — sem ele, seria igual a uma na rampa.
+    if (reachedGround) return 'landed'
+    if (f.wasDescending && f.altitude < LANDED_MAX_ALT_M && Math.abs(f.climbing) < LANDED_MAX_VSPEED_MS) return 'landed'
+    return f.climbing >= 0 ? 'climbing' : 'descending'
+  }
   if (f.source === 'radiosondy') return 'landed'
   if (f.altitude < LANDED_MAX_ALT_M || Math.abs(f.climbing) < LANDED_MAX_VSPEED_MS) return 'landed'
+  if (reachedGround) return 'landed'
   return 'signal-lost'
+}
+
+/** Instante do pouso pra quem precisa medir "há quanto tempo pousou": o
+ *  estimado quando houver, senão o último sinal. */
+export function landingTimeMs(f: TodayFlight): number {
+  const est = estimateLanding(f)
+  return est ? est.atMs : reportMs(f.lastReportUtc)
 }
 
 export const FLIGHT_STATUS_LABEL: Record<FlightStatus, string> = {
