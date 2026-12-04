@@ -270,7 +270,11 @@ Mesmo padrão de fila em 3 partes, usado tanto para config quanto para telas
 - `MultiFreqConfigEditor.tsx`: seção "Várias frequências" (campos `rx.alternate`,
   `rx.altframes`, `rx.altscan`, `rx.landlock`) — modo ficar na primeira /
   revezar por tempo / por quadros, prévia do revezamento e trava de pouso. Ver
-  `docs/MULTI_QRG_GUIDE.md` no repo do firmware.
+  `docs/MULTI_QRG_GUIDE.md` no repo do firmware. Desde `dev20261204.1`,
+  `rx.sniff=1` (padrão): o firmware mede o RSSI das outras QRGs no silêncio
+  entre quadros RS41 e só reveza pra canal com sonda — antes, `rx.altframes=1`
+  com canais vazios fazia o PU7IOL ouvir ~1 de cada 12 quadros. O checkbox só
+  aparece quando o snapshot traz a chave.
 - `PowerConfigEditor.tsx` é uma UI dedicada só pros campos `power.*` (seção
   "Energia") dentro do editor completo: presets, prévia do dia por nível,
   estimativa de autonomia com calibração, lançamentos, bateria — ver

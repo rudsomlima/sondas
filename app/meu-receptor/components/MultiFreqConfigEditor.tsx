@@ -127,6 +127,19 @@ export default function MultiFreqConfigEditor({ config, changes, setField }: Mul
             <Row label="Frequência sem sinal" hint="Durante o revezamento, desiste de uma frequência vazia depois disso e segue">
               <NumberInput value={val('rx.altscan')} onChange={v => setField('rx.altscan', v)} suffix="s" min={1} />
             </Row>
+            {/* rx.sniff (firmware dev20261204.1+): só aparece quando o receptor reporta a chave */}
+            {config['rx.sniff'] !== undefined && (
+              <Row label="Espiar as outras frequências" hint="Entre um quadro e outro mede o sinal das demais QRGs e só reveza pra onde há sonda. Com uma sonda só no ar, não perde quadro nenhum (RS41)">
+                <label className="flex items-center gap-2 text-xs text-gray-300">
+                  <input
+                    type="checkbox"
+                    checked={num('rx.sniff', 1) > 0}
+                    onChange={e => setField('rx.sniff', e.target.checked ? '1' : '0')}
+                  />
+                  {num('rx.sniff', 1) > 0 ? 'Ligado' : 'Desligado'}
+                </label>
+              </Row>
+            )}
 
             {/* Prévia do revezamento com 3 sondas, 60 s */}
             <div>
