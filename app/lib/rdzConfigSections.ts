@@ -191,6 +191,7 @@ export const RDZ_CONFIG_SECTIONS: RdzConfigSectionMeta[] = [
       f('rx.altframes', 'Revezar por quadros: quadros de cada sonda (0=off; tem prioridade)', 'int'),
       f('rx.altscan', 'Revezamento: segundos esperando sinal num canal vazio', 'int'),
       f('rx.sniff', 'Revezamento: espiar as outras QRGs entre quadros (1=sim, 0=não)', 'int'),
+      f('rx.sniffsecs', 'Espiada: segundos com sinal pra ir à outra QRG (1-15)', 'int'),
       f('rx.landlock', 'Trava de pouso: metros acima do receptor (0=off)', 'int'),
     ],
   },

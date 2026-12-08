@@ -13,7 +13,7 @@ type Mode = 'stay' | 'time' | 'frames'
 
 // ~1-2 s pro rádio sincronizar com a sonda depois de trocar de frequência
 // (RS41 manda 1 quadro/s) — usado só nas estimativas da tela.
-const SYNC_S = 1.5
+const SYNC_S = 1
 
 // Cores das sondas A/B/C na prévia do revezamento.
 const SONDE_COLORS = ['#34d399', '#60a5fa', '#f472b6']
@@ -68,7 +68,7 @@ export default function MultiFreqConfigEditor({ config, changes, setField }: Mul
 
   const altSeconds = num('rx.alternate')
   const altFrames = num('rx.altframes')
-  const altScan = num('rx.altscan', 4) || 4
+  const altScan = num('rx.altscan', 3) || 3
   const landLock = num('rx.landlock')
   const mode: Mode = altFrames > 0 ? 'frames' : altSeconds > 0 ? 'time' : 'stay'
 
@@ -118,7 +118,7 @@ export default function MultiFreqConfigEditor({ config, changes, setField }: Mul
           </Row>
         )}
         {mode === 'frames' && (
-          <Row label="Quadros de cada sonda" hint="1 = um quadro de cada e passa pra próxima. Quadro com erro não conta; com sinal ruim desiste após 6 s">
+          <Row label="Quadros de cada sonda" hint="1 = um quadro de cada e passa pra próxima. Quadro com erro não conta; com sinal ruim desiste após 1 s por quadro + 3 s">
             <NumberInput value={val('rx.altframes')} onChange={v => setField('rx.altframes', v)} suffix="quadros" min={1} />
           </Row>
         )}
@@ -138,6 +138,13 @@ export default function MultiFreqConfigEditor({ config, changes, setField }: Mul
                   />
                   {num('rx.sniff', 1) > 0 ? 'Ligado' : 'Desligado'}
                 </label>
+              </Row>
+            )}
+
+            {/* rx.sniffsecs (firmware dev20261208.2+) */}
+            {config['rx.sniffsecs'] !== undefined && num('rx.sniff', 1) > 0 && (
+              <Row label="Tempo de detecção" hint="Quantos segundos com sinal numa outra frequência até o receptor ir lá (1 a 15, padrão 3). Menor acha mais rápido; maior evita alarme falso">
+                <NumberInput value={val('rx.sniffsecs')} onChange={v => setField('rx.sniffsecs', v)} suffix="s" min={1} />
               </Row>
             )}
 
