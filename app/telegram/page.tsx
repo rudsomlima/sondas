@@ -656,7 +656,7 @@ const TEMPLATE_PREVIEW_VALUES: Record<string, string> = {
   receiverLine: '📶 Último receptor: RX-CASA',
   distanceLine: '📏 12 km da estação, rumo N (5°)',
   areaLine: '⭐ Dentro da área de interesse: <b>Centro</b>',
-  linksLine: '🗺 <a href="https://example.com">Abrir no Google Maps</a> · <a href="https://example.com">SondeHub</a>',
+  linksLine: '🗺 <a href="https://example.com">Abrir no Google Maps</a>\n🎈 <a href="https://example.com">Abrir no SondeHub</a>',
   offlineHeader: '📴 <b>Receptor "RX-CASA" parece offline</b>',
   offlineBody: 'Sem nenhum report há 32 min.',
   onlineHeader: '📡 <b>Receptor "RX-CASA" voltou a reportar</b>',

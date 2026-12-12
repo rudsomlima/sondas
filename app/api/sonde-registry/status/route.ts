@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { readPollStatus, readReceiverStations, readSondeRegistry } from '@/app/lib/blobStore'
 import { needsEnrichment } from '@/app/lib/sondeRegistry'
+import { sondeHubGateStatus } from '@/app/lib/sondehubGate'
+import { sondeHubLiveStatus } from '@/app/lib/sondehubLive'
 
 /**
  * GET ?station=82599[&year=2026] → resumo do registro de sondas daquela
@@ -40,6 +42,7 @@ export async function GET(req: NextRequest) {
       active: stations.filter(s => s.lastSeenAt && now - new Date(s.lastSeenAt).getTime() < 24 * 3600_000).length,
       listenersCheckedAt: stationsFile?.listenersCheckedAt ?? 0,
     },
+    sondehub: { ...sondeHubGateStatus(), live: sondeHubLiveStatus() },
     lastPoll: poll ? { lastRunAt: poll.lastRunAt, durationMs: poll.durationMs, registry: poll.registry ?? null, receiverAlerts: poll.receiverAlerts ?? null } : null,
   }, { headers: { 'Cache-Control': 'no-store' } })
 }

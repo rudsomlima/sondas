@@ -63,7 +63,7 @@ export default function LivePanel({
                   onClick={() => onSelect(isSelected ? null : {
                     serial: f.sondeNumber, lat: f.lat, lon: f.lon,
                     altitude: f.altitude, climbing: f.climbing,
-                    isLive: f.isLive, lastReportUtc: f.lastReportUtc,
+                    isLive: f.isLive, lastReportUtc: f.lastReportUtc, lastReceiver: f.lastReceiver,
                     source: f.source,
                   })}
                   className={`w-full text-left p-2.5 rounded border transition-all ${
@@ -91,7 +91,10 @@ export default function LivePanel({
                     )}
                   </div>
                   <div className="mono text-xs text-amber-400 mt-1">{f.sondeNumber}</div>
-                  <div className="text-[10px] text-faint mono mt-0.5">{formatGmt3(f.lastReportUtc)}</div>
+                  <div className="text-[10px] text-faint mono mt-0.5">
+                    {formatGmt3(f.lastReportUtc)}
+                    {f.lastReceiver && <span title="Receptor que ouviu o último quadro"> · RX <span className="text-violet-300">{f.lastReceiver}</span></span>}
+                  </div>
                 </button>
               )
             })}

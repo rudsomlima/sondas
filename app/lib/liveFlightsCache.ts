@@ -10,10 +10,11 @@
  */
 import { SOUTH_AMERICA_STATIONS, DEFAULT_STATION } from './stations'
 import {
-  fetchLiveFlights, fetchRadiosondyFeatures, flightStatus, landingTimeMs, matchesStartplace, matchesStartplaceExact,
+  fetchLiveFlights, fetchRadiosondyFeatures, liveFlightExtras, flightStatus, landingTimeMs, matchesStartplace, matchesStartplaceExact,
   parsePopupTelemetry, toReportStr, type TodayFlight,
 } from './radiosondy'
-import { fetchSondeHubLastFrames, filterSondeHubFlights, type SondeHubLastFrame } from './sondehub'
+import { filterSondeHubFlights, type SondeHubLastFrame } from './sondehub'
+import { readSondeHubLastFrames } from './sondehubLive'
 import { haversineKm } from './geo'
 import { gmt3DateStr } from './launchUtils'
 import { readTelegramSettings } from './blobStore'
@@ -22,6 +23,7 @@ import { findRecords } from './sondeRegistryServer'
 import { splitTodayFlights } from './sondePoints'
 import type { PollStationStatus } from './types'
 import { DEFAULT_WATCH_RADIUS_KM } from './telegramTypes'
+import { heardToFlight, readHeardFrames, withLatestHeard } from './heardFrames'
 import { nowGMT3 } from './types'
 
 function todayStr(): string {
@@ -43,11 +45,12 @@ export async function refreshLiveFlightsCache(): Promise<LiveFlightsCacheSummary
   const summary: LiveFlightsCacheSummary = { stations: {}, errors: 0 }
   const tgSettings = await readTelegramSettings().catch(() => null)
   const watched = new Set(tgSettings?.watchedStationIds ?? [DEFAULT_STATION.id])
+  const heard = await readHeardFrames()
   const radiusOf = (id: string) => tgSettings?.stationRadiusKm?.[id] ?? DEFAULT_WATCH_RADIUS_KM
 
   let liveFeed: Awaited<ReturnType<typeof fetchLiveFlights>> = []
   let sondeHubFrames: Map<string, SondeHubLastFrame> = new Map()
-  const [radioResult, hubResult] = await Promise.allSettled([fetchLiveFlights(), fetchSondeHubLastFrames()])
+  const [radioResult, hubResult] = await Promise.allSettled([fetchLiveFlights(), readSondeHubLastFrames(onHubFrame)])
   if (radioResult.status === 'fulfilled') liveFeed = radioResult.value
   else { console.error('[liveFlightsCache] radiosondy indisponível:', radioResult.reason); summary.errors++ }
   if (hubResult.status === 'fulfilled') sondeHubFrames = hubResult.value
@@ -72,6 +75,7 @@ export async function refreshLiveFlightsCache(): Promise<LiveFlightsCacheSummary
           lastReportUtc: f.lastReportUtc,
           isLive: true,
           source: matchesStartplaceExact(f, startplace) ? 'radiosondy' : 'radiosondy-approx',
+          ...liveFlightExtras(f),
         })
       }
 
@@ -114,12 +118,19 @@ export async function refreshLiveFlightsCache(): Promise<LiveFlightsCacheSummary
         for (const f of flights) if (haversineKm(station.lat, station.lon, f.lat, f.lon) <= radiusKm) inRange.set(f.sondeNumber, f)
         for (const f of filterSondeHubFlights(sondeHubFrames, station.lat, station.lon, today, radiusKm)) {
           const existing = inRange.get(f.sondeNumber)
-          if (!existing) inRange.set(f.sondeNumber, f)
+          if (!existing || f.lastReportUtc > existing.lastReportUtc) inRange.set(f.sondeNumber, f)
           // Feed do radiosondy.info não traz vento: completa com o do SondeHub
           // pra estimativa de pouso conseguir projetar a posição.
           else if (existing.velH === undefined && f.velH !== undefined) {
             inRange.set(f.sondeNumber, { ...existing, velH: f.velH, heading: f.heading })
           }
+        }
+        // Último quadro de verdade: o do receptor do usuário entra no lugar do
+        // feed quando é posterior (e sozinho, se os feeds não têm a sonda).
+        for (const h of Object.values(heard)) {
+          const existing = inRange.get(h.serial)
+          if (existing) inRange.set(h.serial, withLatestHeard(existing, h))
+          else if (haversineKm(station.lat, station.lon, h.lat, h.lon) <= radiusKm) inRange.set(h.serial, heardToFlight(h))
         }
         await notifyRecentEvents(station, [...inRange.values()])
       }
@@ -134,6 +145,34 @@ export async function refreshLiveFlightsCache(): Promise<LiveFlightsCacheSummary
   }
 
   return summary
+}
+
+// Lançamento assim que o canal ao vivo traz a sonda subindo, sem esperar o
+// ciclo. Só uma tentativa por sonda: se falhar, o ciclo do cron avisa. O POUSO
+// continua só no ciclo, pra sair com o último quadro e não com um do meio da queda.
+const LAUNCH_CLIMB_MS = 2
+const gl = globalThis as unknown as { __sondasHubLaunchSeen?: Map<string, number> }
+const hubLaunchSeen = gl.__sondasHubLaunchSeen ??= new Map<string, number>()
+
+function onHubFrame(serial: string, frame: SondeHubLastFrame): void {
+  if (frame.vel_v < LAUNCH_CLIMB_MS || hubLaunchSeen.has(serial)) return
+  const now = Date.now()
+  if (now - frame.reportDate.getTime() > LAUNCH_MAX_AGE_MS) return
+  hubLaunchSeen.set(serial, now)
+  for (const [s, at] of hubLaunchSeen) if (now - at > DESCENDING_SEEN_TTL_MS) hubLaunchSeen.delete(s)
+  void notifyHubLaunch(serial, frame).catch(e => console.error('[liveFlightsCache] lançamento ao vivo falhou:', e))
+}
+
+async function notifyHubLaunch(serial: string, frame: SondeHubLastFrame): Promise<void> {
+  const settings = await readTelegramSettings()
+  if (!settings?.enabled) return
+  const watched = new Set(settings.watchedStationIds ?? [DEFAULT_STATION.id])
+  for (const station of SOUTH_AMERICA_STATIONS) {
+    if (!watched.has(station.id)) continue
+    const radiusKm = settings.stationRadiusKm?.[station.id] ?? DEFAULT_WATCH_RADIUS_KM
+    const flights = filterSondeHubFlights(new Map([[serial, frame]]), station.lat, station.lon, todayStr(), radiusKm)
+    if (flights.length > 0) await notifyRecentEvents(station, flights)
+  }
 }
 
 const LAUNCH_MAX_AGE_MS = 20 * 60_000
@@ -183,6 +222,7 @@ async function notifyRecentEvents(station: { id: string; name: string; lat: numb
         event, sondeNumber: f.sondeNumber, lat: f.lat, lon: f.lon, altitude: f.altitude, climbing: f.climbing,
         velH: f.velH, heading: f.heading,
         frequencyMHz: f.frequencyMHz, source: f.source, lastReceiver: f.lastReceiver, lastReportUtc: f.lastReportUtc,
+        recovered: f.source === 'radiosondy' && !f.isLive,
         stationId: station.id, stationName: station.name, stationLat: station.lat, stationLon: station.lon,
       })
       if (!r.ok) console.error('[liveFlightsCache] aviso Telegram falhou:', r.error)

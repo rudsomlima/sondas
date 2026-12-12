@@ -147,6 +147,7 @@ export default function LiveCard({
                     </div>
                     <span className="text-[11px] text-violet-400/80 mono" title="Último report (GMT-3)">
                       {formatGmt3(f.lastReportUtc)}
+                      {f.lastReceiver && <span title="Receptor que ouviu o último quadro"> · RX {f.lastReceiver}</span>}
                     </span>
                   </div>
                 ))

@@ -12,6 +12,8 @@ import { lookupLandingPlace, renderStaticMapPng, type MapMarker } from './static
 import { buildEventText, type EventMessageParams } from './telegramMessage'
 import { fetchSondeHubRawFrames } from './sondehub'
 import { estimateLanding, toReportStr } from './radiosondy'
+import { fetchRadiosondyLivePage } from './sondeSources'
+import { heardFields, isHeardLater, readHeardFrames } from './heardFrames'
 
 /**
  * Pouso estimado a partir do último quadro (ver estimateLanding): troca a
@@ -19,7 +21,7 @@ import { estimateLanding, toReportStr } from './radiosondy'
  * pouso confirmado pelo radiosondy.info (a posição já é a da recuperação).
  */
 function withLandingEstimate(p: EventMessageParams): EventMessageParams {
-  if (p.event !== 'landing' || p.source === 'radiosondy') return p
+  if (p.event !== 'landing' || (p.source === 'radiosondy' && p.recovered !== false)) return p
   if (typeof p.lat !== 'number' || typeof p.lon !== 'number' || !p.lastReportUtc) return p
   if (typeof p.altitude !== 'number' || typeof p.climbing !== 'number') return p
   const est = estimateLanding({
@@ -40,6 +42,30 @@ function withLandingEstimate(p: EventMessageParams): EventMessageParams {
       isEstimate: est.isEstimate,
     },
   }
+}
+
+const reportMs = (s: string | undefined) => s ? new Date(s.replace(/z$/i, '').replace(' ', 'T') + 'Z').getTime() : NaN
+
+/** Pouso: troca o quadro do evento pelo do receptor do usuário quando este é o
+ *  último (o mais baixo). O cron já faz isso antes; aqui cobre o navegador. */
+async function withLastFrame(p: EventMessageParams): Promise<EventMessageParams> {
+  if (p.event !== 'landing') return p
+  const h = (await readHeardFrames())[p.sondeNumber]
+  if (!h || !isHeardLater(h, reportMs(p.lastReportUtc), p.altitude)) return p
+  return { ...p, ...heardFields(h), frequencyMHz: h.freq ?? p.frequencyMHz }
+}
+
+const RECEIVER_TIMEOUT_MS = 6000
+
+/** O feed do radiosondy.info não diz quem recebeu a sonda; a página do voo diz.
+ *  Melhor esforço: sem resposta a tempo, fica o que o evento já trazia. */
+async function radiosondyReceiver(p: EventMessageParams): Promise<string | undefined> {
+  if (!p.source?.startsWith('radiosondy')) return p.lastReceiver
+  const page = await Promise.race([
+    fetchRadiosondyLivePage(p.sondeNumber).catch(() => null),
+    new Promise<null>(r => setTimeout(() => r(null), RECEIVER_TIMEOUT_MS)),
+  ])
+  return page?.lastReceiver ?? p.lastReceiver
 }
 
 export type EventNotifyResult =
@@ -83,7 +109,13 @@ async function fetchFirstFrame(
 }
 
 export async function notifyFlightEvent(input: EventMessageParams): Promise<EventNotifyResult> {
-  const p = withLandingEstimate(input)
+  const last = await withLastFrame(input)
+  const p = withLandingEstimate(last)
+  // O último quadro ainda está no ar (quem detectou usava um quadro mais
+  // velho): o próximo ciclo do cron avisa quando ela chegar ao chão.
+  if (p.landing?.isEstimate && reportMs(p.landing.atUtc) > Date.now() + 60_000) {
+    return { ok: true, sent: false, reason: 'ainda descendo' }
+  }
   const settings = await readTelegramSettings()
   if (!settings?.enabled || !settings.botToken || !settings.chatId) {
     return { ok: true, sent: false, reason: 'telegram desativado ou não configurado' }
@@ -107,10 +139,13 @@ export async function notifyFlightEvent(input: EventMessageParams): Promise<Even
   const isNew = await markNotifiedIfNew(p.sondeNumber, p.event)
   if (!isNew) return { ok: true, sent: false, reason: 'já notificado' }
 
-  const first = p.event === 'launch' ? await fetchFirstFrame(p.sondeNumber, p.lastReportUtc, p.altitude) : null
+  const [first, lastReceiver] = await Promise.all([
+    p.event === 'launch' ? fetchFirstFrame(p.sondeNumber, p.lastReportUtc, p.altitude) : null,
+    radiosondyReceiver(p),
+  ])
   const landingPlace = p.event === 'landing' && hasPos ? await lookupLandingPlace(lat, lon) : null
   const landingCity = landingPlace?.city ?? p.city
-  const text = buildEventText({ ...p, ...first, city: landingCity, areaName: match?.name }, settings.messageTemplates)
+  const text = buildEventText({ ...p, ...first, lastReceiver, city: landingCity, areaName: match?.name }, settings.messageTemplates)
 
   let sendResult: { ok: boolean; error?: string }
   if (hasPos) {
@@ -118,8 +153,8 @@ export async function notifyFlightEvent(input: EventMessageParams): Promise<Even
     if (hasStationPos) markers.push({ lat: stationLat, lon: stationLon, color: '#3b82f6' })
     // Pouso projetado: marca também onde o sinal sumiu (cinza), pra quem for
     // buscar ver de onde a estimativa partiu.
-    if (p.landing?.positionProjected && typeof input.lat === 'number' && typeof input.lon === 'number') {
-      markers.push({ lat: input.lat, lon: input.lon, color: '#9ca3af' })
+    if (p.landing?.positionProjected && typeof last.lat === 'number' && typeof last.lon === 'number') {
+      markers.push({ lat: last.lat, lon: last.lon, color: '#9ca3af' })
     }
     const png = await renderStaticMapPng({ centerLat: lat, centerLon: lon, markers, ...(landingPlace?.atSea ? { zoom: 3 } : {}) })
     sendResult = png

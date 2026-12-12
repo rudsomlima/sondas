@@ -1025,6 +1025,39 @@ export async function unmarkNotified(sondeNumber: string, event: 'launch' | 'lan
   })
 }
 
+// Último quadro que cada sonda teve no receptor do usuário (ver heardFrames.ts).
+export interface HeardFrame {
+  serial: string
+  lat: number
+  lon: number
+  alt: number
+  atMs: number // instante do quadro (UTC)
+  freq?: number
+  climb?: number
+  velH?: number
+  heading?: number
+  callsign?: string // uploader no SondeHub (sondehub.callsign do firmware)
+  // Quadros ouvidos (n) nos últimos s segundos; a RS41 manda 1 por segundo.
+  rate?: { n: number; s: number }
+  prefix: string
+}
+
+const HEARD_FRAMES_KEY = 'sondas/receiver-last-frames.json'
+const HEARD_FRAMES_MAX_AGE_MS = 24 * 60 * 60_000
+
+export async function readHeardFrames(): Promise<Record<string, HeardFrame>> {
+  const file = await readJsonWithEtag<{ frames: Record<string, HeardFrame> }>(HEARD_FRAMES_KEY).catch(() => ({ data: null }))
+  return file.data?.frames ?? {}
+}
+
+export async function saveHeardFrame(h: HeardFrame): Promise<void> {
+  await updateJsonConditional<{ frames: Record<string, HeardFrame> }>(HEARD_FRAMES_KEY, () => ({ frames: {} }), current => {
+    if ((current.frames[h.serial]?.atMs ?? 0) >= h.atMs) return null
+    const frames = Object.fromEntries(Object.entries(current.frames).filter(([, f]) => h.atMs - f.atMs < HEARD_FRAMES_MAX_AGE_MS))
+    return { frames: { ...frames, [h.serial]: h } }
+  })
+}
+
 // Estado dos alertas de "meu receptor" (offline / bateria baixa), checado
 // pelo poller do servidor (app/lib/receiverAlerts.ts, via /api/poll) — ao
 // contrário do dedup acima (evento pontual), offline/bateria são NÍVEIS: só

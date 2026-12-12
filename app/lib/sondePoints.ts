@@ -378,12 +378,18 @@ export function splitTodayFlights<T extends { sondeNumber: string; lat: number; 
   const bySerial = new Map<string, Reappearance>()
   for (const f of flights) {
     const r = todayFlightReappearance(f, records)
-    if (!r) { out.push(f); continue }
+    if (!r) {
+      // O feed do radiosondy.info não diz quem ouviu: completa com o registro.
+      const receiver = f.lastReceiver ?? records.get(f.sondeNumber)?.lastReceiver
+      out.push(receiver === f.lastReceiver ? f : { ...f, lastReceiver: receiver })
+      continue
+    }
     bySerial.set(f.sondeNumber, r)
     const landing = pointFromRecord(records.get(f.sondeNumber)!)
     if (landing) reappeared.push({ ...landing, reappearances: mergeReappearances(landing.reappearances, [r]) })
   }
-  return out.length === flights.length ? { flights, reappeared, bySerial } : { flights: out, reappeared, bySerial }
+  const same = out.length === flights.length && out.every((f, i) => f === flights[i])
+  return { flights: same ? flights : out, reappeared, bySerial }
 }
 
 export function isPointInMonth(p: SondePoint, year: number, month: number): boolean {

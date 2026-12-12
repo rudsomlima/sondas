@@ -142,10 +142,10 @@ export default function PainelPage() {
     if (!selected || selected.launch) return
     const fresh = merged.flights.find(f => f.sondeNumber === selected.serial)
     if (!fresh) return
-    if (fresh.lat === selected.lat && fresh.lon === selected.lon && fresh.lastReportUtc === selected.lastReportUtc) return
+    if (fresh.lat === selected.lat && fresh.lon === selected.lon && fresh.lastReportUtc === selected.lastReportUtc && fresh.lastReceiver === selected.lastReceiver) return
     setSelected(prev => prev ? {
       ...prev, lat: fresh.lat, lon: fresh.lon, altitude: fresh.altitude,
-      climbing: fresh.climbing, isLive: fresh.isLive, lastReportUtc: fresh.lastReportUtc, source: fresh.source,
+      climbing: fresh.climbing, isLive: fresh.isLive, lastReportUtc: fresh.lastReportUtc, lastReceiver: fresh.lastReceiver, source: fresh.source,
     } : prev)
   }, [merged.flights, selected])
 

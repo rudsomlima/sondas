@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { readConfigSnapshot, readPowerBoostRequest, writePowerBoostRequest } from '@/app/lib/blobStore'
 import { receiverKey } from '@/app/lib/receiverKey'
 import { fetchNearbySondes } from '@/app/lib/sondehub'
+import { liveSondeHubFrames } from '@/app/lib/sondehubLive'
 import { haversineKm } from '@/app/lib/geo'
 
 /**
@@ -52,9 +53,15 @@ async function computeAuto(key: string): Promise<AutoResult> {
   if (enabled && hasPosition) {
     try {
       const now = Date.now()
-      const sondes = await fetchNearbySondes(lat, lon, radiusKm, 15 * 60)
+      // Canal ao vivo, se estiver no ar; senão consulta a API.
+      const frames = liveSondeHubFrames()
+      const sondes = frames
+        ? [...frames]
+            .filter(([, f]) => haversineKm(lat, lon, f.lat, f.lon) <= radiusKm)
+            .map(([serial, f]) => ({ s: { serial, lat: f.lat, lon: f.lon, alt: f.alt }, at: f.reportDate.getTime() }))
+        : (await fetchNearbySondes(lat, lon, radiusKm, 15 * 60))
+            .map(s => ({ s, at: new Date(s.datetime.endsWith('Z') ? s.datetime : `${s.datetime}Z`).getTime() }))
       const inAir = sondes
-        .map(s => ({ s, at: new Date(s.datetime.endsWith('Z') ? s.datetime : `${s.datetime}Z`).getTime() }))
         .filter(({ s, at }) => isFinite(at) && now - at < AIR_MAX_AGE_MS && s.alt > AIR_MIN_ALT_M)
         .sort((a, b) => b.at - a.at)
       if (inAir.length > 0) {

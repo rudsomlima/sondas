@@ -21,6 +21,7 @@ import {
 
 export type SondeRecordSource =
   | 'radiosondy-archive'  // página sonde_archive.php (status, receptores, 1º/último quadro)
+  | 'radiosondy-live'     // sonde.php (voo em andamento: receptores e quem ouviu o último quadro)
   | 'radiosondy-data'     // CSV do "Get Data" (estação de cada quadro)
   | 'radiosondy-search'   // export_search.php (último ponto + status)
   | 'sondehub-telemetry'  // /sonde/{serial} (quadros por uploader)

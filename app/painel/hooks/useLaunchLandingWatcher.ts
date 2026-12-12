@@ -85,7 +85,7 @@ export function useLaunchLandingWatcher(todayFlights: TodayFlight[], station: St
           event, sondeNumber: f.sondeNumber, lat: f.lat, lon: f.lon, altitude: f.altitude,
           climbing: f.climbing, velH: f.velH, heading: f.heading,
           frequencyMHz: f.frequencyMHz, source: f.source, lastReceiver: f.lastReceiver,
-          lastReportUtc: f.lastReportUtc,
+          lastReportUtc: f.lastReportUtc, recovered: f.source === 'radiosondy' && !f.isLive,
           stationId: station.id, stationName: station.name, stationLat: station.lat, stationLon: station.lon,
         }),
       }).catch(() => { /* melhor esforço: falha de rede não deve travar o painel */ })

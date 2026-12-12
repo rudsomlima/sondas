@@ -71,6 +71,13 @@ export async function fetchLiveFlights(): Promise<LiveSondePosition[]> {
   return out
 }
 
+/** Vento, frequência e afins do feed ao vivo, nas unidades de TodayFlight. */
+export function liveFlightExtras(f: LiveSondePosition): { velH?: number; heading?: number; frequencyMHz?: number } {
+  const num = (s: string) => { const v = parseFloat(s); return Number.isFinite(v) ? v : undefined }
+  const kmh = num(f.speed), mhz = num(f.frequency)
+  return { velH: kmh === undefined ? undefined : kmh / 3.6, heading: num(f.course), frequencyMHz: mhz && mhz > 0 ? mhz : undefined }
+}
+
 export function matchesStartplace(pos: LiveSondePosition, startplace: string): boolean {
   if (pos.startplace === startplace) return true
   if (startplace === NATAL_STARTPLACE) {
@@ -111,7 +118,7 @@ export interface TodayFlight {
   // = só o fallback por bounding box da região casou (pode ser balão de outro
   // local sobrevoando a área — não confirma "teve voo" sozinho, ver LiveCard);
   // 'sondehub' = casado só por proximidade geográfica com a estação.
-  source: 'radiosondy' | 'radiosondy-approx' | 'sondehub' | 'sondehub-site'
+  source: 'radiosondy' | 'radiosondy-approx' | 'sondehub' | 'sondehub-site' | 'receptor'
   // Quem subiu o último quadro (só vem do SondeHub) e frequência — opcionais.
   lastReceiver?: string
   frequencyMHz?: number
@@ -287,6 +294,7 @@ export async function fetchTodayFlights(todayStr: string, startplace: string): P
       lastReportUtc: f.lastReportUtc,
       isLive: true,
       source: matchesStartplaceExact(f, startplace) ? 'radiosondy' : 'radiosondy-approx',
+      ...liveFlightExtras(f),
     })
   }
 

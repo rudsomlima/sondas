@@ -223,3 +223,34 @@ de 450 MB e CPU perto de 0% entre execuções. O poll consulta o feed do
 radiosondy.info e o do SondeHub uma vez por execução (não por estação), então
 um cache no servidor não reduziria nada; os navegadores consultam as fontes
 direto.
+
+## Canal ao vivo do SondeHub
+
+O servidor não consulta mais o SondeHub a cada ciclo: `app/lib/sondehubLive.ts`
+mantém uma conexão aberta (MQTT sobre WebSocket, tópico `batch`) e guarda em
+memória o último quadro de cada sonda (12 h). Quem abre e reabre a conexão é o
+`/api/poll`; ao conectar, uma consulta única traz o que veio antes. Com o canal
+fora, volta a consulta por ciclo. Medido em 11/12/2026: ~20 KB/s.
+
+Estado em `/api/sonde-registry/status`, campo `sondehub.live`: `connected`,
+`since`, `received` (quadros recebidos), `sondes` e `error` (motivo da queda).
+Reiniciar o contêiner só refaz a conexão; nada se perde.
+
+O endereço do canal vem da API deles, então com o servidor recusado (abaixo) o
+canal também não abre. Ele conecta sozinho depois do desbloqueio, na primeira
+tentativa após a pausa (até 12 h; reiniciar o contêiner zera a pausa).
+
+## SondeHub recusando o servidor
+
+Desde 09/12/2026 (última resposta boa às 21:46 UTC) o SondeHub recusa o endereço
+da VM: devolve 301 para um vídeo do YouTube. De outras redes a mesma consulta
+funciona. Toda consulta do servidor passa por `app/lib/sondehubGate.ts`:
+identificação do app e, quando ele recusa, pausa de 30 min que dobra até 12 h.
+Estado em `/api/sonde-registry/status`, campo `sondehub` (`paused`, `until`,
+`since`).
+
+Enquanto durar, lançamento e pouso no Telegram saem só pelo receptor
+(`heardFrames.ts`) e pelo radiosondy.info, e o registro de sondas não completa
+os dados do SondeHub. O envio do receptor e as consultas do navegador não são
+afetados. Desbloquear depende da equipe do SondeHub; não contorne trocando
+User-Agent ou endereço.

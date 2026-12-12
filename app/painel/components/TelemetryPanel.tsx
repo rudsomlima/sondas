@@ -72,6 +72,12 @@ export default function TelemetryPanel({ selected }: { selected: SelectedTarget 
               <span className="mono text-violet-300">{formatGmt3(selected.lastReportUtc)}</span>
             </div>
           )}
+          {selected.lastReceiver && (
+            <div className="flex justify-between gap-2">
+              <span className="label-xs">Último receptor</span>
+              <span className="mono text-violet-300">{selected.lastReceiver}</span>
+            </div>
+          )}
           {selected.launch && (
             <div className="flex justify-between gap-2">
               <span className="label-xs">Lançamento</span>

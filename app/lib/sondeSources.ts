@@ -2,7 +2,8 @@
  * Coletores das fontes externas pro registro de sondas (sondeRegistry.ts).
  * **Só servidor**: usa node:zlib e busca páginas que exigem User-Agent de
  * navegador (radiosondy.info devolve 403 sem ele) e não têm CORS. Importe
- * apenas de rotas em app/api.
+ * apenas de rotas em app/api. O SondeHub vai por sondeHubFetch, com a
+ * identificação do app e a pausa quando ele recusa (sondehubGate.ts).
  *
  * Cada coletor devolve um SondeRecord parcial (só o que aquela fonte sabe)
  * ou null quando a fonte não tem a sonda; erros de rede lançam, pra quem
@@ -10,6 +11,7 @@
  * de novo depois).
  */
 import { inflateRawSync } from 'node:zlib'
+import { sondeHubFetch } from './sondehub'
 import { fetchRecoveryDirect, recoveryStatus } from './sondehubRecovery'
 import { toIsoUtc, type ReceiverStat, type SondeRecord } from './sondeRegistry'
 import { parseUploaderPosition, stationKey, type ReceiverStation } from './receiverStations'
@@ -22,14 +24,14 @@ import type { RegistryFlight } from './sondeRegistry'
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36'
 const TIMEOUT_MS = 20_000
+const SONDEHUB_INIT = (): RequestInit => ({ cache: 'no-store', signal: AbortSignal.timeout(TIMEOUT_MS) })
 
 async function fetchWithTimeout(url: string, init: RequestInit = {}): Promise<Response> {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)
   try {
     // radiosondy.info responde 302 pra sonda desconhecida (tratado como "não
-    // existe"), por isso o padrão é não seguir; o SondeHub redireciona pro
-    // arquivo real e pede redirect: 'follow'.
+    // existe"), por isso não segue.
     return await fetch(url, {
       redirect: 'manual',
       ...init,
@@ -136,8 +138,9 @@ function stripTags(s: string): string {
 
 export async function fetchRadiosondyArchivePage(serial: string): Promise<SondeRecord | null> {
   const res = await fetchWithTimeout(`https://radiosondy.info/sonde_archive.php?sondenumber=${encodeURIComponent(serial)}`)
-  // 302 = sonda desconhecida (redireciona pra home). Não é erro de rede.
-  if (res.status >= 300 && res.status < 400) return null
+  // 302 = ainda não está no arquivo: voo em andamento (tem página própria) ou
+  // sonda desconhecida. Não é erro de rede.
+  if (res.status >= 300 && res.status < 400) return fetchRadiosondyLivePage(serial)
   if (!res.ok) throw new Error(`radiosondy.info respondeu ${res.status}`)
   const html = await res.text()
   const field = (label: string) => {
@@ -188,6 +191,48 @@ export async function fetchRadiosondyArchivePage(serial: string): Promise<SondeR
       rec.recoveryNote = description
     }
   }
+  return rec
+}
+
+// ---------------------------------------------------------------------------
+// radiosondy.info — voo em andamento (sonde.php). A página carrega os dados de
+// dyn/get_sondeinfo.php: a lista "Receivers" e a tabela dos últimos 1000
+// quadros, do mais novo pro mais velho, com a estação que ouviu cada um. É a
+// única forma de saber quem está recebendo pelo radiosondy.info antes do voo ir
+// pro arquivo (o feed do mapa não traz receptor).
+
+export async function fetchRadiosondyLivePage(serial: string): Promise<SondeRecord | null> {
+  const res = await fetchWithTimeout(`https://radiosondy.info/dyn/get_sondeinfo.php?sondenumber=${encodeURIComponent(serial)}`)
+  if (!res.ok) throw new Error(`radiosondy.info (ao vivo) respondeu ${res.status}`)
+  return parseRadiosondyLivePage(serial, await res.text())
+}
+
+export function parseRadiosondyLivePage(serial: string, html: string): SondeRecord | null {
+  // Sonda desconhecida: a página vem igual, com todos os campos vazios.
+  const row = html.match(/id="Table5"[\s\S]*?<tbody>\s*<tr>([\s\S]*?)<\/tr>/i)?.[1]
+  const cells = row ? [...row.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/gi)].map(c => stripTags(c[1])) : []
+  if (cells.length < 9 || cells[1] !== serial) return null
+  const [receiver, , lastAt, latText, lonText, , , altText] = cells
+  const at = toIsoUtc(lastAt)
+  if (!at) return null
+  const field = (label: string) => {
+    const m = html.match(new RegExp(`${label}:\\s*([^<]+)</h4>`, 'i'))
+    return m ? decodeEntities(m[1]).trim() : undefined
+  }
+  const list = html.match(/Receivers:\s*<\/h4>\s*<p[^>]*>([^<]+)<\/p>/i)?.[1]
+  const receivers = decodeEntities(list ?? '').split(',').map(s => s.trim()).filter(Boolean).map(callsign => ({ callsign }))
+  const rec = base(serial, 'radiosondy-live')
+  const lat = parseFloat(latText), lon = parseFloat(lonText), alt = parseFloat(altText)
+  if (Number.isFinite(lat) && Number.isFinite(lon)) rec.lastPos = { lat, lon, alt: Number.isFinite(alt) ? alt : undefined, at }
+  rec.firstFrameUtc = toIsoUtc(field('First Frame \\[UTC\\]'))
+  rec.lastFrameUtc = at
+  rec.lastReceiver = receiver || undefined
+  rec.lastReceiverAt = receiver ? at : undefined
+  rec.receivers = receivers.length ? receivers : undefined
+  rec.launchSite = field('Launch Site') || undefined
+  rec.type = field('Type') || undefined
+  const freq = parseFloat(field('Frequency') ?? '')
+  rec.frequencyMHz = Number.isFinite(freq) && freq > 0 ? freq : undefined
   return rec
 }
 
@@ -345,7 +390,7 @@ export async function fetchRadiosondyData(serial: string, type = 'RS41'): Promis
 // último quadro diz de quem foi o último sinal.
 
 export async function fetchSondeHubTelemetry(serial: string): Promise<{ record: SondeRecord; stations: ReceiverStation[] } | null> {
-  const res = await fetchWithTimeout(`https://api.v2.sondehub.org/sonde/${encodeURIComponent(serial)}`, { redirect: 'follow' })
+  const res = await sondeHubFetch(`https://api.v2.sondehub.org/sonde/${encodeURIComponent(serial)}`, SONDEHUB_INIT())
   if (res.status === 404) return null
   if (!res.ok) throw new Error(`sondehub.org respondeu ${res.status}`)
   const data: unknown = await res.json()
@@ -427,7 +472,7 @@ export async function fetchSondeHubTelemetry(serial: string): Promise<{ record: 
 // software e último contato de cada uma. Resposta do mundo todo (~400 KB).
 
 export async function fetchSondeHubListeners(duration = '1d'): Promise<ReceiverStation[]> {
-  const res = await fetchWithTimeout(`https://api.v2.sondehub.org/listeners/telemetry?duration=${encodeURIComponent(duration)}`, { redirect: 'follow' })
+  const res = await sondeHubFetch(`https://api.v2.sondehub.org/listeners/telemetry?duration=${encodeURIComponent(duration)}`, SONDEHUB_INIT())
   if (!res.ok) throw new Error(`sondehub.org (listeners) respondeu ${res.status}`)
   const data = await res.json() as Record<string, unknown>
   const out: ReceiverStation[] = []

@@ -43,7 +43,10 @@ export interface EventMessageParams {
   climbing?: number
   frequencyMHz?: number
   source?: string
+  // Callsign de quem subiu (ou sobe) o quadro ao SondeHub.
   lastReceiver?: string
+  // radiosondy: true = posição da recuperação; false = só o feed ao vivo dele.
+  recovered?: boolean
   lastReportUtc?: string
   stationId?: string
   stationName?: string
@@ -109,8 +112,15 @@ export function buildEventText(p: EventMessageParams, templates?: TelegramMessag
     values.climbingLine = `${p.climbing >= 0 ? '📈' : '📉'} ${label}: ${p.climbing >= 0 ? '+' : ''}${p.climbing.toFixed(1)} m/s`
   }
   if (typeof p.frequencyMHz === 'number') values.frequencyLine = `📻 Frequência: ${p.frequencyMHz.toFixed(3)} MHz`
-  if (p.source) values.sourceLine = `🔎 Fonte: ${SOURCE_LABEL[p.source] ?? escapeHtml(p.source)}`
-  if (p.lastReceiver) values.receiverLine = `📶 Último receptor: ${escapeHtml(p.lastReceiver)}`
+  // Fonte = receptor do usuário: diz o callsign com que ele envia ao SondeHub (e
+  // a linha "Último receptor", que repetiria o mesmo código, não sai).
+  const fromOwnReceiver = p.source === 'receptor'
+  if (fromOwnReceiver) values.sourceLine = `🔎 Fonte: receptor${p.lastReceiver ? ` (${escapeHtml(p.lastReceiver)})` : ''}`
+  else if (p.source) {
+    const label = p.source === 'radiosondy' && p.recovered === false ? 'radiosondy.info' : SOURCE_LABEL[p.source]
+    values.sourceLine = `🔎 Fonte: ${label ?? escapeHtml(p.source)}`
+  }
+  if (p.lastReceiver && !fromOwnReceiver) values.receiverLine = `📶 Último receptor: ${escapeHtml(p.lastReceiver)}`
   if (hasPos && hasStationPos) {
     const distKm = haversineKm(p.stationLat!, p.stationLon!, p.lat!, p.lon!)
     const bearing = bearingDeg(p.stationLat!, p.stationLon!, p.lat!, p.lon!)
@@ -120,8 +130,8 @@ export function buildEventText(p: EventMessageParams, templates?: TelegramMessag
   if (p.city) values.landingCityLine = `🏙️ Localidade: ${escapeHtml(p.city)}`
   if (hasPos) {
     values.linksLine =
-      `🗺 <a href="https://www.google.com/maps?q=${p.lat},${p.lon}">Abrir no Google Maps</a>` +
-      ` · <a href="${sondeHubUrl(p.sondeNumber, p.lat!, p.lon!)}">SondeHub</a>`
+      `🗺 <a href="https://www.google.com/maps?q=${p.lat},${p.lon}">Abrir no Google Maps</a>\n` +
+      `🎈 <a href="${sondeHubUrl(p.sondeNumber, p.lat!, p.lon!)}">Abrir no SondeHub</a>`
   }
   const savedTemplate = templates?.[p.event]
   const isOldUneditedLandingDefault = p.event === 'landing' && savedTemplate === LEGACY_DEFAULT_LANDING_TEMPLATE

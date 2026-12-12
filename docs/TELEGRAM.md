@@ -64,6 +64,23 @@ dinâmicos são escapados antes da substituição.
 Modelos de pouso antigos sem `{landingCityLine}` exibem a localidade no fim
 da legenda da foto quando a busca reversa consegue identificá-la.
 
+## Fonte e último quadro
+
+- **Fonte: receptor (PU7IOL)** = o quadro veio direto do seu receptor; entre
+  parênteses, o código com que ele envia ao SondeHub (`sondehub.callsign`). Com
+  outra fonte, o código de quem ouviu por último sai em "Último receptor".
+- Com a fonte **radiosondy.info**, o receptor vem da página do voo (a lista do
+  mapa deles não informa quem ouviu). Se a página não responder em 6 s, o aviso
+  sai sem essa linha.
+- Os links saem um por linha: Google Maps e SondeHub.
+- O aviso de **pouso usa sempre o último quadro, o de menor altura**, venha ele
+  do receptor ou do SondeHub. O receptor (firmware `dev20261211.10` ou mais
+  novo) manda o quadro mais recente a cada minuto em voo, a cada 10 s abaixo de
+  4 km na descida e quando a sonda se cala. Os dois são comparados em
+  `app/lib/heardFrames.ts`: vence o mais recente e, se forem do mesmo minuto, o
+  mais baixo (o horário do SondeHub é o do GPS, 18 s à frente do UTC).
+- Se o último quadro mostra a sonda ainda no ar, o aviso espera.
+
 ## Pouso estimado
 
 Muitas vezes nenhum receptor ouve a sonda até o chão: à noite o último sinal

@@ -11,6 +11,7 @@ export interface SelectedTarget {
   climbing?: number
   isLive: boolean
   lastReportUtc?: string
+  lastReceiver?: string // quem ouviu o último quadro
   launch?: Launch
   // Presentes quando a sonda vem do "meu receptor" (frames do próprio
   // usuário no SondeHub) — snr/rssi nem sempre são enviados pelo firmware.

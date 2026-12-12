@@ -16,6 +16,7 @@
  */
 import { TodayFlight, toReportStr, roundToSynopticHour } from './radiosondy'
 import { haversineKm } from './geo'
+import { sondeHubServerFetch } from './sondehubGate'
 import type { RawSondeFrame } from './receptionAnalysis'
 import { gmt3DateStr, gmt3DateWithMonthGuard } from './launchUtils'
 
@@ -45,16 +46,11 @@ export interface SondeHubLastFrame {
   type?: string
 }
 
-// No servidor, o CloudFront do SondeHub responde 403 ao User-Agent padrão do
-// fetch do Node ("node"). Foi o que parou os avisos de pouso a partir de
-// 29/11/2026: sem o SondeHub o cron não vê a sonda depois que ela some do feed
-// ao vivo. Toda chamada a api.v2.sondehub.org passa por aqui. No navegador o
-// User-Agent é o dele mesmo (mudar poderia exigir preflight de CORS).
+// Toda chamada a api.v2.sondehub.org passa por aqui. No servidor: identificação
+// do app (o padrão do Node leva 403) e pausa quando ele recusa — ver
+// sondehubGate.ts. No navegador, o User-Agent é o dele mesmo.
 export function sondeHubFetch(url: string, init: RequestInit = {}): Promise<Response> {
-  if (typeof window !== 'undefined') return fetch(url, init)
-  const headers = new Headers(init.headers)
-  if (!headers.has('User-Agent')) headers.set('User-Agent', 'sondas-monitor/1.0')
-  return fetch(url, { ...init, headers })
+  return typeof window !== 'undefined' ? fetch(url, init) : sondeHubServerFetch(url, init)
 }
 
 export async function fetchSondeHubLastFrames(): Promise<Map<string, SondeHubLastFrame>> {
@@ -115,18 +111,25 @@ function latestFramesFromResponse(data: unknown): Map<string, SondeHubLastFrame>
       .sort((a, b) => String(a.datetime).localeCompare(String(b.datetime)))
       .at(-1)
     if (!last) continue
-    const reportDate = new Date(last.datetime)
-    if (Number.isNaN(reportDate.getTime())) continue
-    out.set(serial, {
-      lat: last.lat, lon: last.lon, alt: last.alt ?? 0, vel_v: last.vel_v ?? 0, reportDate,
-      vel_h: typeof last.vel_h === 'number' ? last.vel_h : undefined,
-      heading: typeof last.heading === 'number' ? last.heading : undefined,
-      uploaderCallsign: typeof last.uploader_callsign === 'string' && last.uploader_callsign.trim() ? last.uploader_callsign.trim() : undefined,
-      frequency: typeof last.frequency === 'number' ? last.frequency : undefined,
-      type: typeof last.type === 'string' ? last.type : undefined,
-    })
+    const frame = parseSondeHubFrame(last)
+    if (frame) out.set(serial, frame)
   }
   return out
+}
+
+/** Um quadro do SondeHub (API ou canal ao vivo) no nosso formato; null se inválido. */
+export function parseSondeHubFrame(f: Record<string, any>): SondeHubLastFrame | null {
+  if (typeof f.lat !== 'number' || typeof f.lon !== 'number' || typeof f.datetime !== 'string') return null
+  const reportDate = new Date(f.datetime)
+  if (Number.isNaN(reportDate.getTime())) return null
+  return {
+    lat: f.lat, lon: f.lon, alt: f.alt ?? 0, vel_v: f.vel_v ?? 0, reportDate,
+    vel_h: typeof f.vel_h === 'number' ? f.vel_h : undefined,
+    heading: typeof f.heading === 'number' ? f.heading : undefined,
+    uploaderCallsign: typeof f.uploader_callsign === 'string' && f.uploader_callsign.trim() ? f.uploader_callsign.trim() : undefined,
+    frequency: typeof f.frequency === 'number' ? f.frequency : undefined,
+    type: typeof f.type === 'string' ? f.type : undefined,
+  }
 }
 
 async function fetchSondeHubSiteFrames(stationId: string, lastSeconds = 3 * 24 * 3600) {

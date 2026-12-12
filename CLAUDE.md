@@ -153,6 +153,13 @@ hardware do usuário; tudo mais é leitura de fontes públicas.
   (`sondas/receivers/{key}/...`, `sondas/firmware/{key}/...`). Vários
   receptores podem ser cadastrados (`knownReceivers`), cada um com seu
   próprio histórico separado; trocar o ativo recarrega a página.
+- **Página em abas** (Recepção, Configuração, Energia, Firmware; `#recepcao` etc.
+  na URL): cada aba só baixa o código e consulta o servidor quando é aberta, e
+  depois continua montada (escondida) — desmontar perderia alterações não
+  enviadas da configuração. Lista de receptores e espelho de callsign/posição
+  ficam em `hooks/useReceiverList.ts`. "Sondas ouvidas (24 h)"
+  (`LastHeardPanel`, `GET /api/receiver-heard`) mostra o último quadro e a taxa
+  de recepção (`rxn` quadros em `rxs` segundos; a RS41 manda 1 por segundo).
 - **Painel "Meu receptor"** (`ReceiverSettingsPanel.tsx`): uma lista só de
   receptores (auto-descobertos; cadastro manual recolhido), grava na hora
   (`updateSettings`, sem botão Salvar). `uploaderCallsign` e
@@ -394,9 +401,24 @@ receptor). O token nunca volta pro navegador.
   (SondeHub/radiosondy.info) dentro do raio da estação (`stationRadiusKm`,
   padrão 300 km, 10–1000) — não depende de qual receptor a captou. Só eventos
   recentes (lançamento: último sinal < 20 min; pouso: < 3 h).
-- **Lançamento direto do receptor** (`app/lib/receiverHeard.ts`): o firmware,
-  ao decodificar uma sonda NOVA, manda `{prefix, heard:{serial,lat,lon,alt,freq,climb}}`
-  em `/api/receiver-report` (`reportHeard`, `conn-report.cpp`) e o aviso sai em
+- **Canal ao vivo do SondeHub** (`app/lib/sondehubLive.ts`, só servidor): uma
+  conexão MQTT/WebSocket por processo (`globalThis`), aberta pelo `/api/poll`, no
+  lugar da consulta a `/sondes` por ciclo. `readSondeHubLastFrames()` devolve o
+  último quadro de cada sonda. Lançamento avisa assim que o quadro chega
+  (`onHubFrame`); o pouso fica de propósito só no ciclo, pra sair com o último
+  quadro. O endereço vem da API por `sondehubGate.ts`: recusado = não conecta, e
+  não se contorna com endereço fixo. Código novo do servidor que precise do
+  quadro atual lê daqui (`liveSondeHubFrames`), não da API.
+- **Quadros diretos do receptor** (`app/lib/receiverHeard.ts`): o firmware
+  (`reportHeardLoop`, `conn-report.cpp`) manda em `/api/receiver-report`
+  `heard:{serial,lat,lon,alt,freq,climb,velh,dir,time,frame,rxn,rxs,callsign}`:
+  o 1º quadro de uma sonda nova na hora, depois 1/min em voo, a cada 10 s abaixo
+  de 4 km descendo e quando ela se cala. Cada um é guardado em
+  `sondas/receiver-last-frames.json` (`heardFrames.ts`, 24 h) e o **aviso de
+  pouso usa o último quadro entre o receptor e os feeds** (`withLatestHeard` no
+  cron, `withLastFrame` em `notifyFlightEvent`). O horário do SondeHub é GPS
+  (+18 s): até 60 s de diferença quem decide é a altura, não o relógio. Sonda
+  parada (subida < 0,5 m/s) não vira aviso de lançamento. Subindo, o aviso sai em
   segundos, sem esperar o cron. Mesma regra e mesmo dedup do cron (quem chegar
   primeiro avisa), só pra estações monitoradas e dentro do raio. O envio ao
   Telegram NÃO é aguardado (o firmware tem timeout de 2 s). Com WiFi desligado
@@ -500,6 +522,12 @@ completo que qualquer fonte sozinha, e é **ele que completa todos os mapas**.
     contagem por receptor e **de quem foi o último sinal** mesmo pra voos
     antigos. ~1 MB (quase tudo PNG); descompactado sem dependência
     (`unzipEntry`, node:zlib).
+  - `radiosondy.info/dyn/get_sondeinfo.php` (`fetchRadiosondyLivePage`) — voo em
+    andamento, que ainda não está no arquivo (302): lista `Receivers:` e a tabela
+    dos últimos 1000 quadros, do mais novo pro mais velho, com a estação de cada
+    um. É de onde saem o receptor mostrado no app (`splitTodayFlights` completa
+    `TodayFlight.lastReceiver` pelo registro) e no Telegram quando a fonte é o
+    radiosondy.info, cujo feed do mapa não traz receptor.
   - SondeHub `/sonde/{serial}` — voo inteiro com o uploader de cada quadro
     (deduplicado: contagens são mínimas). Primeiro quadro só vale como
     "lançamento" se estava abaixo de 3 km (W3770721 começava a 11,8 km).
@@ -934,5 +962,5 @@ lista por um parcial menor.
 - `Launch` mora em `app/lib/types.ts` (import compartilhado) — ao adicionar um campo, deixe-o opcional pra que os YearStores já persistidos no R2 continuem válidos.
 - Não amplie `MAX_MATCH_WINDOW_MS` (`app/lib/radiosondy.ts`, atualmente 4h) sem reverificar contra dados reais do radiosondy.info — uma janela larga demais produz silenciosamente matches *errados mas plausíveis* (roubando a recuperação do próximo lançamento) em vez de um honesto "sem match".
 - O auto-OTA do firmware (`/api/firmware/[receiver]/upload`) atualiza quando a versão é **DIFERENTE**, não "mais nova" — nunca deixe um `.bin` desatualizado publicado depois de uma correção no firmware, ou o receptor se reverte pra ele a cada boot. Ver `docs/AUTO_OTA_GUIDE.md` no repo do firmware.
-- MQTT sumiu completamente deste projeto — `app/lib/mqtt.ts` e as chaves de config `mqtt.*` do firmware (`mqtt.prefix`, `mqtt.siteurl`, `mqtt.cfgsecret`) são só nomes históricos, tudo é HTTP direto. Não reintroduza uma dependência de broker nem assuma semântica de mensagem retida (retained).
+- MQTT sumiu completamente da conversa com o RECEPTOR (o pacote `mqtt` existe só pro canal ao vivo do SondeHub, `sondehubLive.ts`) — `app/lib/mqtt.ts` e as chaves de config `mqtt.*` do firmware (`mqtt.prefix`, `mqtt.siteurl`, `mqtt.cfgsecret`) são só nomes históricos, tudo é HTTP direto. Não reintroduza uma dependência de broker nem assuma semântica de mensagem retida (retained).
 - `receiverKey(prefix)` é a única forma correta de derivar um caminho no R2 ou uma chave de localStorage a partir do `mqtt.prefix` de um receptor — nunca reimplemente essa normalização na mão, e nunca compare strings de `prefix` cruas entre receptores (diferenças de espaço/maiúsculas que `receiverKey` colapsaria).
