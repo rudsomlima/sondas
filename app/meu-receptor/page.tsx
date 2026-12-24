@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from 'react'
 import dynamic from 'next/dynamic'
-import { Antenna, BatteryCharging, Cpu, Loader2, Radio, RotateCw, SlidersHorizontal, XCircle } from 'lucide-react'
+import { Antenna, BatteryCharging, Cpu, Gauge, Loader2, Radio, RotateCw, SlidersHorizontal, XCircle } from 'lucide-react'
 import { receiverKey } from '@/app/lib/receiverKey'
 import { reportIntervalSeconds } from '@/app/lib/rdzConfigSections'
 import { useReceiver } from '../painel/hooks/useReceiver'
@@ -20,12 +20,14 @@ const PowerBoostPanel = dynamic(() => import('./components/PowerBoostPanel'), { 
 const BatteryChart = dynamic(() => import('./components/BatteryChart'), { ssr: false, loading })
 const PowerTimeline = dynamic(() => import('./components/PowerTimeline'), { ssr: false, loading })
 const FirmwareOtaPanel = dynamic(() => import('./components/FirmwareOtaPanel'), { ssr: false, loading })
+const EnergyMeterPanel = dynamic(() => import('./components/EnergyMeterPanel'), { ssr: false, loading })
 const BootLogPanel = dynamic(() => import('./components/BootLogPanel'), { ssr: false, loading })
 
 const TABS = [
   { id: 'recepcao', label: 'Recepção', icon: Radio },
   { id: 'config', label: 'Configuração', icon: SlidersHorizontal },
   { id: 'energia', label: 'Energia', icon: BatteryCharging },
+  { id: 'medidor', label: 'Medidor', icon: Gauge },
   { id: 'firmware', label: 'Firmware', icon: Cpu },
 ] as const
 type TabId = typeof TABS[number]['id']
@@ -77,6 +79,11 @@ export default function MeuReceptorPage() {
           />
         </CollapsibleSection>
       </>
+    ),
+    medidor: (
+      <CollapsibleSection id="medidor">
+        <EnergyMeterPanel activePrefix={activePrefix} receivers={settings.knownReceivers} />
+      </CollapsibleSection>
     ),
     config: (
       <>

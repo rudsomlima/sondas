@@ -248,6 +248,7 @@ export const RDZ_CONFIG_SECTIONS: RdzConfigSectionMeta[] = [
       f('gps_rxd', 'GPS — pino RXD (-1 desabilita)', 'int', true),
       f('gps_txd', 'GPS — pino TXD (opcional, só reset)', 'int', true),
       f('batt_adc', 'Pino de medição de bateria', 'int', true),
+      f('energy.tx', 'Medidor de energia: pino que avisa as fases (-1 = desligado; no TTGO V2.1 use 4)', 'int', true),
       f('sx1278_ss', 'SX1278 — SS', 'int', true),
       f('sx1278_miso', 'SX1278 — MISO', 'int', true),
       f('sx1278_mosi', 'SX1278 — MOSI', 'int', true),

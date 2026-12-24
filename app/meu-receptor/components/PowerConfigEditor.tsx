@@ -11,6 +11,8 @@ import { getSettings, setSettings, DEFAULT_POWER_ESTIMATE, type PowerEstimateSet
 import { nowGMT3 } from '@/app/lib/types'
 import { POWER_COLORS } from '@/app/lib/powerColors'
 import { parseQrgList } from '@/app/lib/qrg'
+import { receiverKey } from '@/app/lib/receiverKey'
+import type { Medido } from '@/app/lib/energia/analise'
 import PulseCycleChart from './PulseCycleChart'
 
 interface PowerConfigEditorProps {
@@ -127,6 +129,18 @@ export default function PowerConfigEditor({ config, changes, setField }: PowerCo
 
   useEffect(() => { setEstimate(getSettings().powerEstimate) }, [])
 
+  // Valores do medidor de energia, se ligados para este receptor (aba Medidor).
+  const [medido, setMedido] = useState<Medido>({})
+  useEffect(() => {
+    fetch('/api/energy-meter/config')
+      .then(r => r.json())
+      .then(d => {
+        const { useMeasured, receiver } = d.config ?? {}
+        if (useMeasured && receiver === receiverKey(getSettings().mqttTopicPrefix)) setMedido(d.calibracao ?? {})
+      })
+      .catch(() => {})
+  }, [])
+
   const updateEstimate = (key: keyof PowerEstimateSettings, raw: string) => {
     let n = Number(raw)
     if (!isFinite(n) || n < 0) return
@@ -137,6 +151,11 @@ export default function PowerConfigEditor({ config, changes, setField }: PowerCo
       return next
     })
   }
+
+  // Campo de corrente: o medido pelo aparelho vale sobre o digitado.
+  const maInput = (k: keyof Medido) => medido[k] != null
+    ? <span className="text-emerald-400"><span className="mono">{medido[k]}</span> mA · medido</span>
+    : <NumberInput value={String(estimate[k])} onChange={v => updateEstimate(k, v)} step="0.1" suffix="mA" />
 
   const val = (key: string): string => changes[key] ?? config[key] ?? ''
   const valInt = (key: string, fallback = 0): number => {
@@ -159,7 +178,8 @@ export default function PowerConfigEditor({ config, changes, setField }: PowerCo
   // Canais ativos de verdade (lista que o aparelho reportou) no lugar do número da calibração manual,
   // pra o ciclo do Pulsado e a estimativa de consumo refletirem o que o rádio realmente percorre.
   const activeChannels = parseQrgList(config['qrg.list']).filter(c => c.active).length
-  const estEff: PowerEstimateSettings = activeChannels > 0 ? { ...estimate, channels: activeChannels } : estimate
+  const comMedido: PowerEstimateSettings = { ...estimate, ...medido }
+  const estEff: PowerEstimateSettings = activeChannels > 0 ? { ...comMedido, channels: activeChannels } : comMedido
   const est = estimateConsumption(plan, estEff)
   const pulsePending = Object.keys(changes).some(k => k.startsWith('power.pulse_') || k === 'power.lvl_idle' || k === 'power.lvl_wait')
   const preset = matchPreset(plan)
@@ -230,7 +250,7 @@ export default function PowerConfigEditor({ config, changes, setField }: PowerCo
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           {POWER_PRESETS.map(p => {
             const active = preset?.id === p.id
-            const pEst = estimateConsumption({ ...plan, lvlWait: p.lvlWait, lvlIdle: p.lvlIdle }, estimate)
+            const pEst = estimateConsumption({ ...plan, lvlWait: p.lvlWait, lvlIdle: p.lvlIdle }, comMedido)
             return (
               <button
                 key={p.id}
@@ -337,11 +357,11 @@ export default function PowerConfigEditor({ config, changes, setField }: PowerCo
               Silencioso já inclui as religadas do WiFi.
             </p>
             <Row label="Capacidade da bateria"><NumberInput value={String(estimate.capacityMah)} onChange={v => updateEstimate('capacityMah', v)} suffix="mAh" /></Row>
-            <Row label="Pleno"><NumberInput value={String(estimate.fullMa)} onChange={v => updateEstimate('fullMa', v)} step="0.1" suffix="mA" /></Row>
-            <Row label="Econômico"><NumberInput value={String(estimate.ecoMa)} onChange={v => updateEstimate('ecoMa', v)} step="0.1" suffix="mA" /></Row>
-            <Row label="Silencioso" hint="Também é o consumo do Pulsado enquanto escuta"><NumberInput value={String(estimate.silentMa)} onChange={v => updateEstimate('silentMa', v)} step="0.1" suffix="mA" /></Row>
-            <Row label="Pulsado cochilando" hint="Sono leve entre as escutas — pegue o menor valor que o medidor mostrar"><NumberInput value={String(estimate.lightSleepMa)} onChange={v => updateEstimate('lightSleepMa', v)} step="0.1" suffix="mA" /></Row>
-            <Row label="Sono profundo"><NumberInput value={String(estimate.deepMa)} onChange={v => updateEstimate('deepMa', v)} step="0.1" suffix="mA" /></Row>
+            <Row label="Pleno">{maInput('fullMa')}</Row>
+            <Row label="Econômico">{maInput('ecoMa')}</Row>
+            <Row label="Silencioso" hint="Também é o consumo do Pulsado enquanto escuta">{maInput('silentMa')}</Row>
+            <Row label="Pulsado cochilando" hint="Sono leve entre as escutas — pegue o menor valor que o medidor mostrar">{maInput('lightSleepMa')}</Row>
+            <Row label="Sono profundo">{maInput('deepMa')}</Row>
             <Row label="Frequências ativas" hint="Quantas QRGs o receptor varre — o Pulsado escuta cada uma por ciclo"><NumberInput value={String(estimate.channels)} onChange={v => updateEstimate('channels', v)} /></Row>
           </div>
         )}
