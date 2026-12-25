@@ -59,7 +59,8 @@ zero. Sem perdas (`firmware/src/codec.h`, lido por `protocolo.ts`):
 
 `varint` = 7 bits por byte, menos significativos primeiro, bit 7 = continua.
 `tensão` em mV; `média` e `máximo` = tensão no resistor em passos de 5 µV.
-`flags`: bits 0–2 CH1–CH3 saturou; 3 ciclos perdidos; 4 erro I2C.
+`flags`: bits 0–2 CH1–CH3 saturou; 3 ciclos perdidos; 4 erro I2C; 5–7 CH1–CH3
+não medido.
 
 - Corrente (mA) = valor × 5000 / shuntUohm.
 - Hora real de um item = `epochMs − (uint32)(agoraMs − tMs)`.
@@ -79,3 +80,18 @@ repetições pelo `seq` de cada `bootId`. `enabled` liga ou desliga a medição.
 Arquivos em `DATA_DIR/energia/` (`app/lib/energia/store.ts`): detalhe
 por 7 dias, depois só o resumo por minuto (400 dias), teto de 300 MB. Envio
 limitado a 79 KB por vez e 240 por minuto.
+
+## Sensores
+
+O formato é o mesmo para os dois. Para o site, a corrente em mA é sempre
+`valor × 5000 / resistor_uohm`.
+
+- **INA3221:** o valor é a tensão no resistor em passos de 5 µV, e o resistor
+  enviado é o real.
+- **INA228:** o valor é a tensão em passos de 1,25 µV, e o resistor enviado é o
+  equivalente, 4 vezes o real (15 mΩ → 60000). Assim o site não precisa saber
+  qual sensor mediu.
+
+Canal sem medição (placa ausente) vai zerado e com o bit `0x20` (CH1), `0x40`
+(CH2) ou `0x80` (CH3) nas marcas do registro. O site não o conta nas médias nem
+na calibração.

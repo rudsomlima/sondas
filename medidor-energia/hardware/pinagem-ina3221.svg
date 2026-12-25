@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="710" viewBox="0 0 1200 710" role="img"><title>Pinagem: INA3221</title>
+<style>
+text{font-family:'Segoe UI',Roboto,Arial,sans-serif;font-size:14px;fill:#1b1f24}
+.h{font-size:26px;font-weight:700}.t{font-size:16px;font-weight:700}.m{font-size:13px;fill:#4b5563}
+.p{font-size:12px;font-weight:600}.w{fill:#fff}.c{text-anchor:middle}.e{text-anchor:end}
+</style>
+<rect width="1200" height="710" rx="14" fill="#fff"/>
+<text x="40" y="46" class="h">Pinagem: INA3221</text>
+<rect x="230" y="120" width="240" height="300" rx="6" fill="#20242b" stroke="#0d1015" stroke-width="1.5"/>
+<circle cx="412" cy="146" r="9" fill="#fff" stroke="#9aa3ad" stroke-width="3"/>
+<circle cx="252" cy="398" r="9" fill="#fff" stroke="#9aa3ad" stroke-width="3"/>
+<circle cx="380" cy="398" r="9" fill="#fff" stroke="#9aa3ad" stroke-width="3"/>
+<rect x="258" y="130" width="124" height="34" fill="none" stroke="#fff"/>
+<circle cx="278" cy="146" r="11" fill="#d9dde3" stroke="none" stroke-width="0"/><circle cx="278" cy="146" r="5.5" fill="#11151c" stroke="none" stroke-width="0"/>
+<text x="278" y="178" class="p w c">VPU</text>
+<circle cx="320" cy="146" r="11" fill="#d9dde3" stroke="none" stroke-width="0"/><circle cx="320" cy="146" r="5.5" fill="#11151c" stroke="none" stroke-width="0"/>
+<text x="320" y="178" class="p w c">GND</text>
+<circle cx="362" cy="146" r="11" fill="#d9dde3" stroke="none" stroke-width="0"/><circle cx="362" cy="146" r="5.5" fill="#11151c" stroke="none" stroke-width="0"/>
+<text x="362" y="178" class="p w c">GND</text>
+<rect x="237" y="191" width="14" height="14" fill="#d9dde3"/><circle cx="244" cy="198" r="3.5" fill="#11151c" stroke="none" stroke-width="0"/>
+<text x="256" y="202.5" class="p w">VS</text>
+<circle cx="244" cy="220" r="7" fill="#d9dde3" stroke="none" stroke-width="0"/><circle cx="244" cy="220" r="3.5" fill="#11151c" stroke="none" stroke-width="0"/>
+<text x="256" y="224.5" class="p w">GND</text>
+<circle cx="244" cy="242" r="7" fill="#d9dde3" stroke="none" stroke-width="0"/><circle cx="244" cy="242" r="3.5" fill="#11151c" stroke="none" stroke-width="0"/>
+<text x="256" y="246.5" class="p w">SCL</text>
+<circle cx="244" cy="264" r="7" fill="#d9dde3" stroke="none" stroke-width="0"/><circle cx="244" cy="264" r="3.5" fill="#11151c" stroke="none" stroke-width="0"/>
+<text x="256" y="268.5" class="p w">SDA</text>
+<circle cx="244" cy="286" r="7" fill="#d9dde3" stroke="none" stroke-width="0"/><circle cx="244" cy="286" r="3.5" fill="#11151c" stroke="none" stroke-width="0"/>
+<text x="256" y="290.5" class="p w">PV</text>
+<circle cx="244" cy="308" r="7" fill="#d9dde3" stroke="none" stroke-width="0"/><circle cx="244" cy="308" r="3.5" fill="#11151c" stroke="none" stroke-width="0"/>
+<text x="256" y="312.5" class="p w">CRI</text>
+<circle cx="244" cy="330" r="7" fill="#d9dde3" stroke="none" stroke-width="0"/><circle cx="244" cy="330" r="3.5" fill="#11151c" stroke="none" stroke-width="0"/>
+<text x="256" y="334.5" class="p w">WAR</text>
+<circle cx="244" cy="352" r="7" fill="#d9dde3" stroke="none" stroke-width="0"/><circle cx="244" cy="352" r="3.5" fill="#11151c" stroke="none" stroke-width="0"/>
+<text x="256" y="356.5" class="p w">TC</text>
+<circle cx="452" cy="182" r="11" fill="#d9dde3" stroke="none" stroke-width="0"/><circle cx="452" cy="182" r="5.5" fill="#11151c" stroke="none" stroke-width="0"/>
+<text x="436" y="186.5" class="p w e">IN3+</text>
+<rect x="436" y="166" width="32" height="70" fill="none" stroke="#fff"/>
+<rect x="352" y="188" width="42" height="24" rx="2" fill="#3b424d" stroke="#c9ced6" stroke-width="1.5"/>
+<text x="373" y="204.5" class="p w c">R100</text>
+<circle cx="452" cy="220" r="11" fill="#d9dde3" stroke="none" stroke-width="0"/><circle cx="452" cy="220" r="5.5" fill="#11151c" stroke="none" stroke-width="0"/>
+<text x="436" y="224.5" class="p w e">IN3−</text>
+<circle cx="452" cy="268" r="11" fill="#d9dde3" stroke="none" stroke-width="0"/><circle cx="452" cy="268" r="5.5" fill="#11151c" stroke="none" stroke-width="0"/>
+<text x="436" y="272.5" class="p w e">IN2+</text>
+<rect x="436" y="252" width="32" height="70" fill="none" stroke="#fff"/>
+<rect x="352" y="274" width="42" height="24" rx="2" fill="#3b424d" stroke="#c9ced6" stroke-width="1.5"/>
+<text x="373" y="290.5" class="p w c">R100</text>
+<circle cx="452" cy="306" r="11" fill="#d9dde3" stroke="none" stroke-width="0"/><circle cx="452" cy="306" r="5.5" fill="#11151c" stroke="none" stroke-width="0"/>
+<text x="436" y="310.5" class="p w e">IN2−</text>
+<circle cx="452" cy="354" r="11" fill="#d9dde3" stroke="none" stroke-width="0"/><circle cx="452" cy="354" r="5.5" fill="#11151c" stroke="none" stroke-width="0"/>
+<text x="436" y="358.5" class="p w e">IN1+</text>
+<rect x="436" y="338" width="32" height="70" fill="none" stroke="#fff"/>
+<rect x="352" y="360" width="42" height="24" rx="2" fill="#3b424d" stroke="#c9ced6" stroke-width="1.5"/>
+<text x="373" y="376.5" class="p w c">R100</text>
+<circle cx="452" cy="392" r="11" fill="#d9dde3" stroke="none" stroke-width="0"/><circle cx="452" cy="392" r="5.5" fill="#11151c" stroke="none" stroke-width="0"/>
+<text x="436" y="396.5" class="p w e">IN1−</text>
+<rect x="304" y="270" width="34" height="34" rx="2" fill="#0b0d11" stroke="#4b5563" stroke-width="1.5"/>
+<text x="321" y="322" class="p w c">INA3221</text>
+<path d="M235 198H214" stroke="#1b1f24"/>
+<text x="208" y="203" class="p e">3V3 da ESP32</text>
+<path d="M235 220H214" stroke="#1b1f24"/>
+<text x="208" y="225" class="p e">GND</text>
+<path d="M235 242H214" stroke="#1b1f24"/>
+<text x="208" y="247" class="p e">GPIO9</text>
+<path d="M235 264H214" stroke="#1b1f24"/>
+<text x="208" y="269" class="p e">GPIO8</text>
+<path d="M235 286H214" stroke="#1b1f24"/>
+<text x="208" y="291" class="m e">solto</text>
+<path d="M235 308H214" stroke="#1b1f24"/>
+<text x="208" y="313" class="m e">solto</text>
+<path d="M235 330H214" stroke="#1b1f24"/>
+<text x="208" y="335" class="m e">solto</text>
+<path d="M235 352H214" stroke="#1b1f24"/>
+<text x="208" y="357" class="m e">solto</text>
+<path d="M464 182H492" stroke="#1b1f24"/>
+<text x="498" y="187" class="p">nó BAT+</text>
+<path d="M464 220H492" stroke="#1b1f24"/>
+<text x="498" y="225" class="p">receptor +</text>
+<path d="M464 268H492" stroke="#1b1f24"/>
+<text x="498" y="273" class="p">nó BAT+</text>
+<path d="M464 306H492" stroke="#1b1f24"/>
+<text x="498" y="311" class="p">fusível → bateria +</text>
+<path d="M464 354H492" stroke="#1b1f24"/>
+<text x="498" y="359" class="p">painéis +</text>
+<path d="M464 392H492" stroke="#1b1f24"/>
+<text x="498" y="397" class="p">CN3761 IN+</text>
+<text x="278" y="108" class="p c">3V3</text>
+<text x="341" y="108" class="p c">terra comum</text>
+<text x="350" y="448" class="t c">Lado dos componentes</text>
+<rect x="760" y="120" width="240" height="300" rx="6" fill="#4b1f6b" stroke="#2c0f42" stroke-width="1.5"/>
+<circle cx="818" cy="146" r="9" fill="#fff" stroke="#9aa3ad" stroke-width="3"/>
+<circle cx="978" cy="398" r="9" fill="#fff" stroke="#9aa3ad" stroke-width="3"/>
+<circle cx="850" cy="398" r="9" fill="#fff" stroke="#9aa3ad" stroke-width="3"/>
+<circle cx="778" cy="182" r="11" fill="#d9dde3" stroke="none" stroke-width="0"/><circle cx="778" cy="182" r="5.5" fill="#11151c" stroke="none" stroke-width="0"/>
+<text x="794" y="186.5" class="p w">VIN3+</text>
+<circle cx="778" cy="220" r="11" fill="#d9dde3" stroke="none" stroke-width="0"/><circle cx="778" cy="220" r="5.5" fill="#11151c" stroke="none" stroke-width="0"/>
+<text x="794" y="224.5" class="p w">VIN3−</text>
+<circle cx="778" cy="268" r="11" fill="#d9dde3" stroke="none" stroke-width="0"/><circle cx="778" cy="268" r="5.5" fill="#11151c" stroke="none" stroke-width="0"/>
+<text x="794" y="272.5" class="p w">VIN2+</text>
+<circle cx="778" cy="306" r="11" fill="#d9dde3" stroke="none" stroke-width="0"/><circle cx="778" cy="306" r="5.5" fill="#11151c" stroke="none" stroke-width="0"/>
+<text x="794" y="310.5" class="p w">VIN2−</text>
+<circle cx="778" cy="354" r="11" fill="#d9dde3" stroke="none" stroke-width="0"/><circle cx="778" cy="354" r="5.5" fill="#11151c" stroke="none" stroke-width="0"/>
+<text x="794" y="358.5" class="p w">VIN1+</text>
+<circle cx="778" cy="392" r="11" fill="#d9dde3" stroke="none" stroke-width="0"/><circle cx="778" cy="392" r="5.5" fill="#11151c" stroke="none" stroke-width="0"/>
+<text x="794" y="396.5" class="p w">VIN1−</text>
+<circle cx="868" cy="146" r="11" fill="#d9dde3" stroke="none" stroke-width="0"/><circle cx="868" cy="146" r="5.5" fill="#11151c" stroke="none" stroke-width="0"/>
+<text x="868" y="176" class="p w c">GND</text>
+<circle cx="910" cy="146" r="11" fill="#d9dde3" stroke="none" stroke-width="0"/><circle cx="910" cy="146" r="5.5" fill="#11151c" stroke="none" stroke-width="0"/>
+<text x="910" y="176" class="p w c">GND</text>
+<circle cx="952" cy="146" r="11" fill="#d9dde3" stroke="none" stroke-width="0"/><circle cx="952" cy="146" r="5.5" fill="#11151c" stroke="none" stroke-width="0"/>
+<text x="952" y="176" class="p w c">VPU</text>
+<rect x="979" y="191" width="14" height="14" fill="#d9dde3"/><circle cx="986" cy="198" r="3.5" fill="#11151c" stroke="none" stroke-width="0"/>
+<text x="972" y="202.5" class="p w e">VS</text>
+<circle cx="986" cy="220" r="7" fill="#d9dde3" stroke="none" stroke-width="0"/><circle cx="986" cy="220" r="3.5" fill="#11151c" stroke="none" stroke-width="0"/>
+<text x="972" y="224.5" class="p w e">GND</text>
+<circle cx="986" cy="242" r="7" fill="#d9dde3" stroke="none" stroke-width="0"/><circle cx="986" cy="242" r="3.5" fill="#11151c" stroke="none" stroke-width="0"/>
+<text x="972" y="246.5" class="p w e">SCL</text>
+<circle cx="986" cy="264" r="7" fill="#d9dde3" stroke="none" stroke-width="0"/><circle cx="986" cy="264" r="3.5" fill="#11151c" stroke="none" stroke-width="0"/>
+<text x="972" y="268.5" class="p w e">SDA</text>
+<circle cx="986" cy="286" r="7" fill="#d9dde3" stroke="none" stroke-width="0"/><circle cx="986" cy="286" r="3.5" fill="#11151c" stroke="none" stroke-width="0"/>
+<text x="972" y="290.5" class="p w e">PV</text>
+<circle cx="986" cy="308" r="7" fill="#d9dde3" stroke="none" stroke-width="0"/><circle cx="986" cy="308" r="3.5" fill="#11151c" stroke="none" stroke-width="0"/>
+<text x="972" y="312.5" class="p w e">CRI</text>
+<circle cx="986" cy="330" r="7" fill="#d9dde3" stroke="none" stroke-width="0"/><circle cx="986" cy="330" r="3.5" fill="#11151c" stroke="none" stroke-width="0"/>
+<text x="972" y="334.5" class="p w e">WAR</text>
+<circle cx="986" cy="352" r="7" fill="#d9dde3" stroke="none" stroke-width="0"/><circle cx="986" cy="352" r="3.5" fill="#11151c" stroke="none" stroke-width="0"/>
+<text x="972" y="356.5" class="p w e">TC</text>
+<text x="880" y="448" class="t c">Verso (só aqui + e − estão escritos)</text>
+<rect x="40" y="480" width="500" height="200" rx="8" fill="#e9f5ef" stroke="#16825d" stroke-width="1.5"/>
+<text x="60" y="508" class="t">✓ Versão certa</text>
+<text x="60" y="534" class="m">Tem três ilhas grandes marcadas VPU, GND e GND.</text>
+<text x="60" y="556" class="m">Cada canal tem os próprios IN+ e IN−, sem ligação com os outros.</text>
+<text x="60" y="588" class="p">Teste (tudo desligado, multímetro em continuidade):</text>
+<text x="60" y="610" class="m">• IN1+ com IN2+, IN1+ com IN3+ e IN2+ com IN3+: não pode apitar;</text>
+<text x="60" y="632" class="m">• IN1+ com IN1− (e nos outros canais): apita, é o resistor R100.</text>
+<text x="60" y="654" class="m">• qualquer IN com GND ou VS: não pode apitar.</text>
+<rect x="570" y="480" width="590" height="200" rx="8" fill="#fdecec" stroke="#d02f2f" stroke-width="1.5"/>
+<text x="590" y="508" class="t">✗ Versão antiga: não use neste circuito</text>
+<text x="590" y="534" class="m">Não tem as marcas VPU, GND, GND nas ilhas grandes. Nela os três IN+ são unidos:</text>
+<text x="590" y="556" class="m">o painel ficaria ligado direto na bateria, sem passar pelo carregador.</text>
+<text x="590" y="588" class="p">Endereço I²C</text>
+<text x="590" y="610" class="m">Deixe abertos os pares de ilhas A0 da borda de baixo (VS, SCL, SDA, GND): 0x40.</text>
+<text x="590" y="632" class="m">Um pingo de solda muda para 0x41 (VS), 0x42 (SDA) ou 0x43 (SCL), e o firmware</text>
+<text x="590" y="654" class="m">deixa de encontrar a placa.</text>
+</svg>

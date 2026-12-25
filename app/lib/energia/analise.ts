@@ -19,21 +19,25 @@ export interface BlocoDatado { t: number; bloco: Bloco; shunt: [number, number, 
 export interface Minuto {
   t: number
   ms: number          // tempo com leitura dentro do minuto
-  v: number[]         // V médio por canal
-  ma: number[]        // mA médio por canal
-  max: number[]       // maior mA por canal
+  v: (number | null)[]   // V médio por canal; null = canal não medido
+  ma: (number | null)[]  // mA médio por canal
+  max: (number | null)[] // maior mA por canal
   fase: Fase          // a que mais durou
 }
-export interface TotalFase { ms: number; mah: number[]; max: number[] }
+// ms é o tempo na fase; msc é o tempo em que cada canal foi medido nela.
+export interface TotalFase { ms: number; msc: number[]; mah: number[]; max: number[] }
 export interface Analise {
   minutos: Minuto[]
   fases: Partial<Record<Fase, TotalFase>>
   totalMs: number
+  msc: number[]        // tempo medido de cada canal
   mah: number[]        // painel, bateria, receptor
   saturados: number    // registros em que algum canal passou do limite
 }
 
 interface Estado { nivel: number; periodo: number; wifi: boolean; http: boolean; dorme: '' | 'pulso' | 'fundo'; ultimo: number; ligando: boolean }
+// Bit do registro que marca canal sem medição (CH1; os outros são os seguintes).
+const FLAG_SEM_CH1 = 0x20
 const AVISO_VALE_MS = 30_000 // o receptor repete o estado a cada 10 s
 
 function aplicar(e: Estado, a: Aviso) {
@@ -79,8 +83,9 @@ export function analisar(blocos: BlocoDatado[], avisos: Aviso[], ini: number, fi
   const fases: Analise['fases'] = {}
   const mah = [0, 0, 0]
   let totalMs = 0
+  const msc = [0, 0, 0]
   let saturados = 0
-  const minutos = new Map<number, { ms: number; v: number[]; ma: number[]; max: number[]; porFase: Partial<Record<Fase, number>> }>()
+  const minutos = new Map<number, { ms: number; msc: number[]; v: number[]; ma: number[]; max: number[]; porFase: Partial<Record<Fase, number>> }>()
 
   // A duração de um registro é a distância até o seguinte, então cada um só é
   // somado quando o próximo chega.
@@ -95,16 +100,20 @@ export function analisar(blocos: BlocoDatado[], avisos: Aviso[], ini: number, fi
     while (proximoAviso < avisos.length && avisos[proximoAviso].t <= t) aplicar(est, avisos[proximoAviso++])
     if (t < ini || t >= fim) return
     const f = fase(est, t)
-    const tf = fases[f] ??= { ms: 0, mah: [0, 0, 0], max: [0, 0, 0] }
+    const tf = fases[f] ??= { ms: 0, msc: [0, 0, 0], mah: [0, 0, 0], max: [0, 0, 0] }
     const chave = Math.floor(t / 60_000) * 60_000
     let m = minutos.get(chave)
-    if (!m) minutos.set(chave, m = { ms: 0, v: [0, 0, 0], ma: [0, 0, 0], max: [-Infinity, -Infinity, -Infinity], porFase: {} })
+    if (!m) minutos.set(chave, m = { ms: 0, msc: [0, 0, 0], v: [0, 0, 0], ma: [0, 0, 0], max: [-Infinity, -Infinity, -Infinity], porFase: {} })
     totalMs += dur
     tf.ms += dur
     m.ms += dur
     m.porFase[f] = (m.porFase[f] ?? 0) + dur
     if (flags & 7) saturados++
     for (let c = 0; c < 3; c++) {
+      if (flags & (FLAG_SEM_CH1 << c)) continue
+      msc[c] += dur
+      tf.msc[c] += dur
+      m.msc[c] += dur
       const ma = v[3 * c + 1] * 5000 / shunt[c]
       const pico = v[3 * c + 2] * 5000 / shunt[c]
       const q = ma * dur / 3_600_000
@@ -131,12 +140,12 @@ export function analisar(blocos: BlocoDatado[], avisos: Aviso[], ini: number, fi
     minutos: [...minutos].sort((a, b) => a[0] - b[0]).map(([t, m]) => ({
       t,
       ms: m.ms,
-      v: m.v.map(x => Math.round(x / m.ms * 1000) / 1000),
-      ma: m.ma.map(x => Math.round(x / m.ms * 10) / 10),
-      max: m.max.map(x => Math.round(x * 10) / 10),
+      v: m.v.map((x, c) => m.msc[c] ? Math.round(x / m.msc[c] * 1000) / 1000 : null),
+      ma: m.ma.map((x, c) => m.msc[c] ? Math.round(x / m.msc[c] * 10) / 10 : null),
+      max: m.max.map((x, c) => m.msc[c] ? Math.round(x * 10) / 10 : null),
       fase: (Object.entries(m.porFase) as [Fase, number][]).sort((a, b) => b[1] - a[1])[0][0],
     })),
-    fases, totalMs, mah, saturados,
+    fases, totalMs, msc, mah, saturados,
   }
 }
 
@@ -153,7 +162,7 @@ export function calibrar(dias: Pick<Analise, 'fases'>[]): Medido {
     let ms = 0, q = 0
     for (const d of dias) for (const f of fs) {
       const t = d.fases[f]
-      if (t) { ms += t.ms; q += t.mah[2] }
+      if (t) { ms += t.msc?.[2] ?? t.ms; q += t.mah[2] } // resumo antigo não tem msc
     }
     if (ms >= MINIMO_CALIBRAR_MS) out[campo] = Math.max(0, Math.round(q * 3_600_000 / ms * 10) / 10)
   }

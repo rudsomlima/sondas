@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="530" viewBox="0 0 1220 530" role="img"><title>Pinagem: telas</title>
+<style>
+text{font-family:'Segoe UI',Roboto,Arial,sans-serif;font-size:14px;fill:#1b1f24}
+.h{font-size:26px;font-weight:700}.t{font-size:16px;font-weight:700}.m{font-size:13px;fill:#4b5563}
+.p{font-size:12px;font-weight:600}.w{fill:#fff}.c{text-anchor:middle}.e{text-anchor:end}
+</style>
+<rect width="1220" height="530" rx="14" fill="#fff"/>
+<text x="40" y="46" class="h">Pinagem: telas</text>
+<rect x="330" y="160" width="240" height="130" rx="6" fill="#1d3f73" stroke="#10264a" stroke-width="1.5"/>
+<rect x="392" y="174" width="164" height="102" rx="3" fill="#05070a" stroke="#475569" stroke-width="1.5"/>
+<circle cx="342" cy="186.0" r="7" fill="#d9dde3" stroke="none" stroke-width="0"/><circle cx="342" cy="186.0" r="3.5" fill="#11151c" stroke="none" stroke-width="0"/>
+<text x="354" y="190.5" class="p w">GND</text>
+<circle cx="342" cy="212.0" r="7" fill="#d9dde3" stroke="none" stroke-width="0"/><circle cx="342" cy="212.0" r="3.5" fill="#11151c" stroke="none" stroke-width="0"/>
+<text x="354" y="216.5" class="p w">VCC</text>
+<circle cx="342" cy="238.0" r="7" fill="#d9dde3" stroke="none" stroke-width="0"/><circle cx="342" cy="238.0" r="3.5" fill="#11151c" stroke="none" stroke-width="0"/>
+<text x="354" y="242.5" class="p w">SCL</text>
+<circle cx="342" cy="264.0" r="7" fill="#d9dde3" stroke="none" stroke-width="0"/><circle cx="342" cy="264.0" r="3.5" fill="#11151c" stroke="none" stroke-width="0"/>
+<text x="354" y="268.5" class="p w">SDA</text>
+<text x="404" y="202" style="fill:#dbeafe;font-size:13px">Painel</text>
+<text x="546" y="202" class="e" style="fill:#fff;font-size:14px">812 mA</text>
+<text x="404" y="232" style="fill:#dbeafe;font-size:13px">Bater.</text>
+<text x="546" y="232" class="e" style="fill:#fff;font-size:14px">706 mA</text>
+<text x="404" y="262" style="fill:#dbeafe;font-size:13px">Recep.</text>
+<text x="546" y="262" class="e" style="fill:#fff;font-size:14px">98 mA</text>
+<text x="450.0" y="310" class="t c">Tela OLED 0,96" SSD1306 (I²C)</text>
+<path d="M333 186.0h-26" stroke="#1b1f24"/>
+<text x="301" y="191.0" class="p e">GND</text>
+<path d="M333 212.0h-26" stroke="#1b1f24"/>
+<text x="301" y="217.0" class="p e">3V3</text>
+<path d="M333 264.0h-26" stroke="#1b1f24"/>
+<text x="301" y="269.0" class="p e">GPIO4</text>
+<path d="M333 238.0h-26" stroke="#1b1f24"/>
+<text x="301" y="243.0" class="p e">GPIO5</text>
+<rect x="860" y="120" width="260" height="230" rx="6" fill="#1d3f73" stroke="#10264a" stroke-width="1.5"/>
+<rect x="922" y="134" width="184" height="202" rx="3" fill="#05070a" stroke="#475569" stroke-width="1.5"/>
+<circle cx="872" cy="144.0" r="7" fill="#d9dde3" stroke="none" stroke-width="0"/><circle cx="872" cy="144.0" r="3.5" fill="#11151c" stroke="none" stroke-width="0"/>
+<text x="884" y="148.5" class="p w">GND</text>
+<circle cx="872" cy="170.0" r="7" fill="#d9dde3" stroke="none" stroke-width="0"/><circle cx="872" cy="170.0" r="3.5" fill="#11151c" stroke="none" stroke-width="0"/>
+<text x="884" y="174.5" class="p w">VCC</text>
+<circle cx="872" cy="196.0" r="7" fill="#d9dde3" stroke="none" stroke-width="0"/><circle cx="872" cy="196.0" r="3.5" fill="#11151c" stroke="none" stroke-width="0"/>
+<text x="884" y="200.5" class="p w">SCL</text>
+<circle cx="872" cy="222.0" r="7" fill="#d9dde3" stroke="none" stroke-width="0"/><circle cx="872" cy="222.0" r="3.5" fill="#11151c" stroke="none" stroke-width="0"/>
+<text x="884" y="226.5" class="p w">SDA</text>
+<circle cx="872" cy="248.0" r="7" fill="#d9dde3" stroke="none" stroke-width="0"/><circle cx="872" cy="248.0" r="3.5" fill="#11151c" stroke="none" stroke-width="0"/>
+<text x="884" y="252.5" class="p w">RES</text>
+<circle cx="872" cy="274.0" r="7" fill="#d9dde3" stroke="none" stroke-width="0"/><circle cx="872" cy="274.0" r="3.5" fill="#11151c" stroke="none" stroke-width="0"/>
+<text x="884" y="278.5" class="p w">DC</text>
+<circle cx="872" cy="300.0" r="7" fill="#d9dde3" stroke="none" stroke-width="0"/><circle cx="872" cy="300.0" r="3.5" fill="#11151c" stroke="none" stroke-width="0"/>
+<text x="884" y="304.5" class="p w">CS</text>
+<circle cx="872" cy="326.0" r="7" fill="#d9dde3" stroke="none" stroke-width="0"/><circle cx="872" cy="326.0" r="3.5" fill="#11151c" stroke="none" stroke-width="0"/>
+<text x="884" y="330.5" class="p w">BLK</text>
+<text x="934" y="178" style="fill:#5aa2f2;font-size:17px">Painel</text>
+<text x="1096" y="178" class="e" style="fill:#fff;font-size:22px">812 mA</text>
+<text x="934" y="234" style="fill:#ef7b48;font-size:17px">Bater.</text>
+<text x="1096" y="234" class="e" style="fill:#fff;font-size:22px">706 mA</text>
+<text x="934" y="290" style="fill:#35b98a;font-size:17px">Recep.</text>
+<text x="1096" y="290" class="e" style="fill:#fff;font-size:22px">98 mA</text>
+<text x="990.0" y="370" class="t c">Display TFT 2,0" ST7789V (SPI)</text>
+<path d="M863 144.0h-26" stroke="#1b1f24"/>
+<text x="831" y="149.0" class="p e">GND</text>
+<path d="M863 170.0h-26" stroke="#1b1f24"/>
+<text x="831" y="175.0" class="p e">3V3</text>
+<path d="M863 326.0h-26" stroke="#1b1f24"/>
+<text x="831" y="331.0" class="p e">GPIO21</text>
+<path d="M863 196.0h-26" stroke="#1b1f24"/>
+<text x="831" y="201.0" class="p e">GPIO12</text>
+<path d="M863 222.0h-26" stroke="#1b1f24"/>
+<text x="831" y="227.0" class="p e">GPIO11</text>
+<path d="M863 248.0h-26" stroke="#1b1f24"/>
+<text x="831" y="253.0" class="p e">GPIO14</text>
+<path d="M863 274.0h-26" stroke="#1b1f24"/>
+<text x="831" y="279.0" class="p e">GPIO13</text>
+<path d="M863 300.0h-26" stroke="#1b1f24"/>
+<text x="831" y="305.0" class="p e">GPIO10</text>
+<rect x="40" y="410" width="1140" height="96" rx="8" fill="#fdf3dc" stroke="#c79200" stroke-width="1.5"/>
+<text x="60" y="438" class="t">A ordem dos pinos muda de fabricante para fabricante: siga o nome impresso, não a posição.</text>
+<text x="60" y="464" class="m">Várias OLED trazem VCC e GND trocados em relação a este desenho; inverter os dois queima a tela.</text>
+<text x="60" y="486" class="m">No TFT, SCL e SDA são relógio e dados do SPI, não I²C. BLK pode aparecer como BL ou LED, e RES como RST.</text>
+</svg>

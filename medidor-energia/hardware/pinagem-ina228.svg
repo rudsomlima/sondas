@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="570" viewBox="0 0 1200 570" role="img"><title>Pinagem: INA228 (Adafruit 5832)</title>
+<style>
+text{font-family:'Segoe UI',Roboto,Arial,sans-serif;font-size:14px;fill:#1b1f24}
+.h{font-size:26px;font-weight:700}.t{font-size:16px;font-weight:700}.m{font-size:13px;fill:#4b5563}
+.p{font-size:12px;font-weight:600}.w{fill:#fff}.c{text-anchor:middle}.e{text-anchor:end}
+</style>
+<rect width="1200" height="570" rx="14" fill="#fff"/>
+<text x="40" y="46" class="h">Pinagem: INA228 (Adafruit 5832)</text>
+<rect x="250" y="120" width="220" height="200" rx="12" fill="#20242b" stroke="#0d1015" stroke-width="1.5"/>
+<circle cx="446" cy="140" r="8" fill="#fff" stroke="#c9a227" stroke-width="3"/>
+<circle cx="446" cy="300" r="8" fill="#fff" stroke="#c9a227" stroke-width="3"/>
+<circle cx="262" cy="143" r="7" fill="#d9dde3" stroke="none" stroke-width="0"/><circle cx="262" cy="143" r="3.5" fill="#11151c" stroke="none" stroke-width="0"/>
+<text x="274" y="147.5" class="p w">VIN</text>
+<circle cx="262" cy="165" r="7" fill="#d9dde3" stroke="none" stroke-width="0"/><circle cx="262" cy="165" r="3.5" fill="#11151c" stroke="none" stroke-width="0"/>
+<text x="274" y="169.5" class="p w">GND</text>
+<circle cx="262" cy="187" r="7" fill="#d9dde3" stroke="none" stroke-width="0"/><circle cx="262" cy="187" r="3.5" fill="#11151c" stroke="none" stroke-width="0"/>
+<text x="274" y="191.5" class="p w">SCL</text>
+<circle cx="262" cy="209" r="7" fill="#d9dde3" stroke="none" stroke-width="0"/><circle cx="262" cy="209" r="3.5" fill="#11151c" stroke="none" stroke-width="0"/>
+<text x="274" y="213.5" class="p w">SDA</text>
+<circle cx="262" cy="231" r="7" fill="#d9dde3" stroke="none" stroke-width="0"/><circle cx="262" cy="231" r="3.5" fill="#11151c" stroke="none" stroke-width="0"/>
+<text x="274" y="235.5" class="p w">VBUS</text>
+<circle cx="262" cy="253" r="7" fill="#d9dde3" stroke="none" stroke-width="0"/><circle cx="262" cy="253" r="3.5" fill="#11151c" stroke="none" stroke-width="0"/>
+<text x="274" y="257.5" class="p w">VIN−</text>
+<circle cx="262" cy="275" r="7" fill="#d9dde3" stroke="none" stroke-width="0"/><circle cx="262" cy="275" r="3.5" fill="#11151c" stroke="none" stroke-width="0"/>
+<text x="274" y="279.5" class="p w">VIN+</text>
+<circle cx="262" cy="297" r="7" fill="#d9dde3" stroke="none" stroke-width="0"/><circle cx="262" cy="297" r="3.5" fill="#11151c" stroke="none" stroke-width="0"/>
+<text x="274" y="301.5" class="p w">ALRT</text>
+<rect x="338" y="120" width="60" height="18" rx="3" fill="#efe6d2" stroke="#a79b7d" stroke-width="1.5"/>
+<rect x="338" y="302" width="60" height="18" rx="3" fill="#efe6d2" stroke="#a79b7d" stroke-width="1.5"/>
+<rect x="420" y="158" width="50" height="124" rx="4" fill="#3fa35b" stroke="#23663a" stroke-width="1.5"/>
+<rect x="372" y="202" width="34" height="36" rx="2" fill="#3b424d" stroke="#c9ced6" stroke-width="1.5"/>
+<text x="389" y="224" class="p w c">R015</text>
+<text x="352" y="178" class="p w c">INA228</text>
+<circle cx="450" cy="180" r="11" fill="#dfe3e8" stroke="#8b929c" stroke-width="2"/>
+<path d="M444 186L456 174" stroke="#5b626c" stroke-width="3"/>
+<text x="416" y="184.5" class="p w e">VIN−</text>
+<circle cx="450" cy="220" r="11" fill="#dfe3e8" stroke="#8b929c" stroke-width="2"/>
+<path d="M444 226L456 214" stroke="#5b626c" stroke-width="3"/>
+<circle cx="450" cy="260" r="11" fill="#dfe3e8" stroke="#8b929c" stroke-width="2"/>
+<path d="M444 266L456 254" stroke="#5b626c" stroke-width="3"/>
+<text x="416" y="264.5" class="p w e">VIN+</text>
+<path d="M456 180 L482 180 Q490 180 490 188 L490 212 Q490 220 482 220 L456 220" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="butt"/><path d="M456 180 L482 180 Q490 180 490 188 L490 212 Q490 220 482 220 L456 220" fill="none" stroke="#d02f2f" stroke-width="3" stroke-linecap="butt"/>
+<path d="M253 143H236" stroke="#1b1f24"/>
+<text x="230" y="148" class="p e">3V3 da ESP32</text>
+<path d="M253 165H236" stroke="#1b1f24"/>
+<text x="230" y="170" class="p e">GND</text>
+<path d="M253 187H236" stroke="#1b1f24"/>
+<text x="230" y="192" class="p e">GPIO9</text>
+<path d="M253 209H236" stroke="#1b1f24"/>
+<text x="230" y="214" class="p e">GPIO8</text>
+<path d="M253 231H236" stroke="#1b1f24"/>
+<text x="230" y="236" class="m e">repete o parafuso</text>
+<path d="M253 253H236" stroke="#1b1f24"/>
+<text x="230" y="258" class="m e">repete o parafuso</text>
+<path d="M253 275H236" stroke="#1b1f24"/>
+<text x="230" y="280" class="m e">repete o parafuso</text>
+<path d="M253 297H236" stroke="#1b1f24"/>
+<text x="230" y="302" class="m e">solto</text>
+<text x="500" y="185" class="p">VIN−: sai a corrente</text>
+<text x="500" y="225" class="p">VBUS: fio curto até VIN−</text>
+<text x="500" y="265" class="p">VIN+: entra a corrente</text>
+<text x="360" y="348" class="t c">Frente (girada: parafusos à direita)</text>
+<rect x="780" y="120" width="280" height="200" rx="12" fill="#20242b" stroke="#0d1015" stroke-width="1.5"/>
+<circle cx="802" cy="142" r="8" fill="#fff" stroke="#c9a227" stroke-width="3"/>
+<circle cx="1038" cy="142" r="8" fill="#fff" stroke="#c9a227" stroke-width="3"/>
+<circle cx="880" cy="172" r="10" fill="#b9bfc8" stroke="#5b626c" stroke-width="2"/>
+<text x="880" y="200" class="p w c">V+</text>
+<circle cx="920" cy="172" r="10" fill="#b9bfc8" stroke="#5b626c" stroke-width="2"/>
+<text x="920" y="200" class="p w c">VBus</text>
+<circle cx="960" cy="172" r="10" fill="#b9bfc8" stroke="#5b626c" stroke-width="2"/>
+<text x="960" y="200" class="p w c">V−</text>
+<rect x="884" y="134" width="32" height="18" rx="2" fill="#c9a227" stroke="#7c6311" stroke-width="1.5"/>
+<path d="M900 134v18" stroke="#20242b" stroke-width="4"/>
+<text x="924" y="148" class="p w">aberto</text>
+<rect x="804" y="222" width="32" height="18" rx="2" fill="#c9a227" stroke="#7c6311" stroke-width="1.5"/>
+<path d="M820 222v18" stroke="#20242b" stroke-width="4"/>
+<text x="844" y="236" class="p w">A0</text>
+<rect x="804" y="248" width="32" height="18" rx="2" fill="#c9a227" stroke="#7c6311" stroke-width="1.5"/>
+<path d="M820 248v18" stroke="#20242b" stroke-width="4"/>
+<text x="844" y="262" class="p w">A1</text>
+<text x="880" y="249" class="p w">endereço</text>
+<text x="920" y="348" class="t c">Verso</text>
+<rect x="40" y="380" width="1120" height="160" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="60" y="408" class="t">Endereço de cada placa</text>
+<text x="60" y="436" class="p">Placa</text>
+<text x="150" y="436" class="p">Mede</text>
+<text x="260" y="436" class="p">Solda no verso</text>
+<text x="410" y="436" class="p">Endereço</text>
+<text x="60" y="461" class="m">nº 1</text>
+<text x="150" y="461" class="m">painel</text>
+<text x="260" y="461" class="m">nenhuma</text>
+<text x="410" y="461" class="m">0x40</text>
+<text x="60" y="486" class="m">nº 2</text>
+<text x="150" y="486" class="m">bateria</text>
+<text x="260" y="486" class="m">A0</text>
+<text x="410" y="486" class="m">0x41</text>
+<text x="60" y="511" class="m">nº 3</text>
+<text x="150" y="511" class="m">receptor</text>
+<text x="260" y="511" class="m">A1</text>
+<text x="410" y="511" class="m">0x44</text>
+<text x="600" y="408" class="t">Fique atento</text>
+<text x="600" y="436" class="m">• VIN (no lado dos sinais) é a alimentação da placa, 3V3. VIN+ é a corrente medida.</text>
+<text x="600" y="461" class="m">• Com uma placa só, qualquer endereço serve: escolha no botão o que ela mede.</text>
+<text x="600" y="486" class="m">• Sem o fio VBUS–VIN− a tensão aparece como zero.</text>
+<text x="600" y="511" class="m">• Na versão com MOSFETs, VBUS vai ao nó BAT+, e não a VIN−.</text>
+</svg>

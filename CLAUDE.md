@@ -635,6 +635,12 @@ Aba Medidor de "Meu receptor" (`EnergyMeterPanel.tsx`). Invariantes:
 - O formato binário (bloco `EMD2`) existe nos dois lados:
   `medidor-energia/firmware/src/{dados,codec}.h` e `app/lib/energia/protocolo.ts`.
   Mudou um, mude o outro e o `docs/PROTOCOLO.md` de lá.
+- Dois sensores no mesmo firmware (`firmware/src/sensor.h`): o INA228 usa
+  passos de 1,25 µV e envia o resistor equivalente (4× o real), então o site
+  não distingue um do outro.
+- Os desenhos de `medidor-energia/hardware/` são gerados (`python gerar.py`, com
+  os pinos lidos de `config.h`); não edite os `.svg`. Testes de computador:
+  `python medidor-energia/firmware/teste/rodar.py`.
 - Sem senha, por decisão do usuário: mantenha os limites de tamanho, frequência
   e disco.
 - A repetição de envio é ignorada por `bootId` + número do registro/aviso.

@@ -8,6 +8,8 @@
 #define FLAG_SATUROU_CH3 0x04
 #define FLAG_CICLOS_PERDIDOS 0x08
 #define FLAG_ERRO_I2C 0x10
+// Canal sem medição (placa ausente): o site não conta esse trecho como zero.
+#define FLAG_SEM_CH1 0x20 // CH2 = 0x40, CH3 = 0x80
 
 struct __attribute__((packed)) Canal {
     uint16_t tensaoMv; // média, no terminal IN-

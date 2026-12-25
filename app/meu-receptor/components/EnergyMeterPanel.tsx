@@ -47,7 +47,8 @@ function pontos(minutos: Minuto[]): Ponto[] {
   const out: Ponto[] = []
   for (const [i, m] of minutos.entries()) {
     if (i && m.t - minutos[i - 1].t > 90_000) out.push({ t: minutos[i - 1].t + 60_000 })
-    out.push({ t: m.t, fase: m.fase, i0: m.ma[0], i1: m.ma[1], i2: m.ma[2], v0: m.v[0], v1: m.v[1], v2: m.v[2] })
+    const x = (n: number | null) => n ?? undefined // canal não medido vira buraco na linha
+    out.push({ t: m.t, fase: m.fase, i0: x(m.ma[0]), i1: x(m.ma[1]), i2: x(m.ma[2]), v0: x(m.v[0]), v1: x(m.v[1]), v2: x(m.v[2]) })
   }
   return out
 }
@@ -96,7 +97,7 @@ function Grafico({ titulo, dados, campo, unidade, casas, destaque }: {
 }
 
 function baixarCsv(dia: string, minutos: Minuto[]) {
-  const n = (x: number) => String(x).replace('.', ',')
+  const n = (x: number | null) => x == null ? '' : String(x).replace('.', ',')
   const linhas = ['hora;fase;painel_V;painel_mA;bateria_V;bateria_mA;receptor_V;receptor_mA;receptor_max_mA']
   for (const m of minutos) {
     linhas.push([hora(m.t), FASE_LABEL[m.fase], n(m.v[0]), n(m.ma[0]), n(m.v[1]), n(m.ma[1]), n(m.v[2]), n(m.ma[2]), n(m.max[2])].join(';'))
@@ -138,6 +139,8 @@ export default function EnergyMeterPanel({ activePrefix, receivers }: { activePr
   }
 
   const analise = dados?.analise ?? null
+  // Resumo gravado antes de existir msc: tudo medido o tempo todo.
+  const msc = analise?.msc ?? [analise?.totalMs ?? 0, analise?.totalMs ?? 0, analise?.totalMs ?? 0]
   const serie = useMemo(() => pontos(analise?.minutos ?? []), [analise])
   const destaque = useMemo(() => fase && analise ? trechos(analise.minutos, fase) : [], [analise, fase])
 
@@ -196,13 +199,14 @@ export default function EnergyMeterPanel({ activePrefix, receivers }: { activePr
         <>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             {[
-              ['Gerado pelo painel', analise.mah[0]],
-              ['Saldo da bateria', analise.mah[1]],
-              ['Consumido pelo receptor', analise.mah[2]],
-            ].map(([rotulo, v]) => (
+              ['Gerado pelo painel', analise.mah[0], msc[0]],
+              ['Saldo da bateria', analise.mah[1], msc[1]],
+              ['Consumido pelo receptor', analise.mah[2], msc[2]],
+            ].map(([rotulo, v, medidoMs]) => (
               <div key={rotulo} className="bg-bg border border-border rounded-md p-3">
                 <p className="text-[10px] text-faint uppercase tracking-wide">{rotulo}</p>
-                <p className="text-lg text-white mono">{num(v as number)} <span className="text-xs text-faint">mAh</span></p>
+                <p className="text-lg text-white mono">{medidoMs ? num(v as number) : '—'} <span className="text-xs text-faint">mAh</span></p>
+                <p className="text-[10px] text-faint">{medidoMs ? `medido por ${duracao(medidoMs as number)}` : 'não medido neste dia'}</p>
               </div>
             ))}
           </div>
@@ -233,15 +237,16 @@ export default function EnergyMeterPanel({ activePrefix, receivers }: { activePr
                 {FASES.map(f => {
                   const t = analise.fases[f]
                   if (!t) return null
+                  const medidoMs = t.msc?.[2] ?? t.ms // consumo: só o tempo com o receptor medido
                   return (
                     <tr key={f} className={`border-t border-border cursor-pointer ${fase === f ? 'bg-white/10' : 'hover:bg-white/5'}`} onClick={() => setFase(x => x === f ? null : f)}>
                       <td className="py-1 font-sans text-gray-200">
                         <button type="button" aria-pressed={fase === f} className="text-left">{FASE_LABEL[f]}</button>
                       </td>
                       <td className="text-right text-gray-300">{duracao(t.ms)}</td>
-                      <td className="text-right text-gray-300">{num(t.mah[2] * 3_600_000 / t.ms)} mA</td>
-                      <td className="text-right text-gray-300">{num(t.max[2], 0)} mA</td>
-                      <td className="text-right text-white">{num(t.mah[2], 2)} mAh</td>
+                      <td className="text-right text-gray-300">{medidoMs ? `${num(t.mah[2] * 3_600_000 / medidoMs)} mA` : '—'}</td>
+                      <td className="text-right text-gray-300">{medidoMs ? `${num(t.max[2], 0)} mA` : '—'}</td>
+                      <td className="text-right text-white">{medidoMs ? `${num(t.mah[2], 2)} mAh` : '—'}</td>
                       <td className="text-right text-faint">{analise.mah[2] > 0 ? num(t.mah[2] / analise.mah[2] * 100, 0) : '0'}%</td>
                     </tr>
                   )

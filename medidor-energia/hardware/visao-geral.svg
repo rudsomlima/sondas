@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="440" viewBox="0 0 1200 440" role="img"><title>Medidor de energia do receptor</title>
+<style>
+text{font-family:'Segoe UI',Roboto,Arial,sans-serif;font-size:14px;fill:#1b1f24}
+.h{font-size:26px;font-weight:700}.t{font-size:16px;font-weight:700}.m{font-size:13px;fill:#4b5563}
+.p{font-size:12px;font-weight:600}.w{fill:#fff}.c{text-anchor:middle}.e{text-anchor:end}
+</style>
+<rect width="1200" height="440" rx="14" fill="#fff"/>
+<text x="40" y="46" class="h">Medidor de energia do receptor</text>
+<text x="40" y="72" class="m">Os círculos amarelos são os pontos medidos.</text>
+<defs><marker id="ad02f2f" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d02f2f"/></marker><marker id="a1f6fd1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f6fd1"/></marker><marker id="a16825d" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#16825d"/></marker></defs>
+<rect x="40" y="120" width="170" height="90" rx="8" fill="#fdf3dc" stroke="#6b7280" stroke-width="1.5"/>
+<text x="125.0" y="170.0" class="t c">Painel solar</text>
+<rect x="330" y="120" width="170" height="90" rx="8" fill="#fdf3dc" stroke="#6b7280" stroke-width="1.5"/>
+<text x="415.0" y="161.0" class="t c">Carregador</text>
+<text x="415.0" y="180.0" class="m c">CN3761</text>
+<rect x="620" y="120" width="170" height="90" rx="8" fill="#eef3fb" stroke="#6b7280" stroke-width="1.5"/>
+<text x="705.0" y="161.0" class="t c">Bateria</text>
+<text x="705.0" y="180.0" class="m c">1 célula</text>
+<rect x="620" y="270" width="170" height="90" rx="8" fill="#eef3fb" stroke="#6b7280" stroke-width="1.5"/>
+<text x="705.0" y="311.0" class="t c">Receptor</text>
+<text x="705.0" y="330.0" class="m c">de radiossondas</text>
+<path d="M210 165L326 165" stroke="#d02f2f" stroke-width="4" marker-end="url(#ad02f2f)"/>
+<path d="M500 165L616 165" stroke="#d02f2f" stroke-width="4" marker-end="url(#ad02f2f)"/>
+<path d="M545 165V315H616" stroke="#d02f2f" stroke-width="4" fill="none" marker-end="url(#ad02f2f)"/>
+<circle cx="545" cy="165" r="6" fill="#d02f2f" stroke="none" stroke-width="0"/>
+<circle cx="262" cy="165" r="17" fill="#ffe08a" stroke="#1b1f24" stroke-width="2"/>
+<text x="262" y="170.5" class="t c">1</text>
+<circle cx="575" cy="165" r="17" fill="#ffe08a" stroke="#1b1f24" stroke-width="2"/>
+<text x="575" y="170.5" class="t c">2</text>
+<circle cx="575" cy="315" r="17" fill="#ffe08a" stroke="#1b1f24" stroke-width="2"/>
+<text x="575" y="320.5" class="t c">3</text>
+<rect x="40" y="270" width="460" height="90" rx="8" fill="#e9f5ef" stroke="#16825d" stroke-width="1.5"/>
+<text x="270" y="308" class="t c">Medidor: ESP32-S3 + sensor + tela</text>
+<text x="270" y="330" class="m c">lê os pontos 1, 2 e 3 sem parar, por horas, mesmo sem internet</text>
+<path d="M616 340L506 340" stroke="#16825d" stroke-width="4" marker-end="url(#a16825d)"/>
+<text x="560" y="364" class="m c">diz a fase</text>
+<rect x="920" y="270" width="240" height="90" rx="8" fill="#e8f0fd" stroke="#6b7280" stroke-width="1.5"/>
+<text x="1040.0" y="311.0" class="t c">Site Sondas</text>
+<text x="1040.0" y="330.0" class="m c">gráficos e consumo por fase</text>
+<rect x="920" y="120" width="240" height="90" rx="8" fill="#e8f0fd" stroke="#6b7280" stroke-width="1.5"/>
+<text x="1040.0" y="161.0" class="t c">Celular na mesma rede</text>
+<text x="1040.0" y="180.0" class="m c">http://medidor.local</text>
+<path d="M270 360V410H1040V368" stroke="#1f6fd1" stroke-width="4" fill="none" marker-end="url(#a1f6fd1)"/>
+<text x="655" y="402" class="m c">WiFi, a cada minuto</text>
+<path d="M880 410V165H914" stroke="#1f6fd1" stroke-width="4" fill="none" marker-end="url(#a1f6fd1)"/>
+<circle cx="880" cy="410" r="6" fill="#1f6fd1" stroke="none" stroke-width="0"/>
+</svg>

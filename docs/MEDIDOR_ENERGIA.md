@@ -1,9 +1,13 @@
 # Medidor de energia
 
-Um aparelho separado (ESP32-S3 + INA3221) mede o painel solar, a bateria e o
-consumo do receptor, e envia as leituras ao app.
+Um aparelho separado (ESP32-S3 com um INA3221 ou com uma a três INA228) mede o
+painel solar, a bateria e o consumo do receptor, e envia as leituras ao app.
 
-- Montagem, peças e firmware do medidor: [../medidor-energia/README.md](../medidor-energia/README.md)
+![Visão geral](../medidor-energia/hardware/visao-geral.svg)
+
+- Peças, firmware e uso do medidor: [../medidor-energia/README.md](../medidor-energia/README.md)
+- Esquemas e pinagens: [../medidor-energia/hardware/README.md](../medidor-energia/hardware/README.md)
+- Passo a passo da montagem: [../medidor-energia/docs/MONTAGEM.md](../medidor-energia/docs/MONTAGEM.md)
 - Formato dos dados e avisos do receptor: [../medidor-energia/docs/PROTOCOLO.md](../medidor-energia/docs/PROTOCOLO.md)
 
 ## A aba Medidor (em "Meu receptor")
@@ -15,7 +19,7 @@ consumo do receptor, e envia as leituras ao app.
 | **Usar o consumo medido na "Calibrar consumo"** | Os valores medidos substituem os digitados |
 | **Linha de estado** | Último envio, leituras perdidas, registros descartados e erros do sensor. Fica amarela após 5 min sem envio |
 | **Dia** | Escolhe o dia (horário de Brasília). "Baixar planilha" gera um CSV por minuto |
-| **Totais** | mAh gerados pelo painel, saldo da bateria e consumo do receptor |
+| **Totais** | mAh gerados pelo painel, saldo da bateria e consumo do receptor, com o tempo medido de cada um. Canal não medido (placa ausente) não conta como zero |
 | **Gráficos** | Corrente e tensão, um ponto por minuto. Na bateria, corrente positiva é carga |
 | **Tabela por fase** | Tempo, média, máxima, consumo e parte de cada fase. Tocar numa linha destaca o gráfico |
 | **Consumo por nível** | Média dos últimos 7 dias; um nível só aparece com 5 min medidos |
