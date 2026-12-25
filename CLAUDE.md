@@ -625,6 +625,23 @@ painel) — clicar no título recolhe; a escolha fica em `localStorage`
 painel menos a linha que contém o título — o painel em si não sabe que é
 recolhível. Painel novo: use `PanelTitle` e envolva na página.
 
+### Medidor de energia (`app/lib/energia/`, `/api/energy-meter`)
+
+> Guia funcional: `docs/MEDIDOR_ENERGIA.md`. Firmware e esquema do aparelho:
+> `medidor-energia/` (projeto PlatformIO próprio, não entra no build do app).
+
+Aba Medidor de "Meu receptor" (`EnergyMeterPanel.tsx`). Invariantes:
+
+- O formato binário (bloco `EMD2`) existe nos dois lados:
+  `medidor-energia/firmware/src/{dados,codec}.h` e `app/lib/energia/protocolo.ts`.
+  Mudou um, mude o outro e o `docs/PROTOCOLO.md` de lá.
+- Sem senha, por decisão do usuário: mantenha os limites de tamanho, frequência
+  e disco.
+- A repetição de envio é ignorada por `bootId` + número do registro/aviso.
+- A VM é pequena: a análise de um dia fica em cache por 5 min.
+- Compilar o medidor troca pacotes do PlatformIO usados pelo receptor: faça
+  `pio run -t clean` no receptor antes de compilar uma versão para publicar.
+
 ### Uma entrada de lançamento por sonda (`app/lib/sondeLaunches.ts`)
 
 O histórico nasceu modelado pela Wyoming: dois horários nominais por dia

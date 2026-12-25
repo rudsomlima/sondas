@@ -12,6 +12,10 @@ Dados extraídos em tempo real do servidor da [University of Wyoming](https://we
 - 🛰️ **Várias estações ao mesmo tempo** — escolha até 6 em Configurações; o
   painel e o histórico (aba "Todas") somam todas, com o código IATA de cada
   estação. Veja [docs/ESTACOES.md](docs/ESTACOES.md).
+- 🔋 **Medidor de energia** — aparelho separado que mede painel, bateria e
+  consumo do receptor, com consumo por fase em "Meu receptor". Veja
+  [docs/MEDIDOR_ENERGIA.md](docs/MEDIDOR_ENERGIA.md) e
+  [medidor-energia/](medidor-energia/README.md).
 - ✅ **Status do dia** — verifica se houve lançamento de balão sonda no dia corrente
 - 📅 **Histórico anual** — lançamentos agrupados por mês com gráfico de barras
 - ⚙️ **Configurações** — estações escolhidas (com a principal), fontes de dados e armazenamento
