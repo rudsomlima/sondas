@@ -175,7 +175,7 @@ text{font-family:'Segoe UI',Roboto,Arial,sans-serif;font-size:14px;fill:#1b1f24}
 <circle cx="890" cy="520" r="11" fill="#dfe3e8" stroke="#8b929c" stroke-width="2"/>
 <path d="M884 526L896 514" stroke="#5b626c" stroke-width="3"/>
 <text x="856" y="524.5" class="p w e">VIN+</text>
-<path d="M896 440 L922 440 Q930 440 930 448 L930 472 Q930 480 922 480 L896 480" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="butt"/><path d="M896 440 L922 440 Q930 440 930 448 L930 472 Q930 480 922 480 L896 480" fill="none" stroke="#d02f2f" stroke-width="3" stroke-linecap="butt"/>
+<path d="M896 440 L922 440 Q930 440 930 448 L930 472 Q930 480 922 480 L896 480" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="butt"/><path d="M896 440 L922 440 Q930 440 930 448 L930 472 Q930 480 922 480 L896 480" fill="none" stroke="#d6249f" stroke-width="3" stroke-linecap="butt"/>
 <text x="800" y="606" class="m c">ponha um fio curto entre VBUS e VIN−</text>
 <text x="800" y="624" class="m c">o jumper VBUS do verso fica aberto</text>
 <path d="M248 375 L417 375 Q425 375 425 383 L425 439 Q425 447 433 447 L702 447" fill="none" stroke="#fff" stroke-width="7.5" stroke-linecap="butt"/><path d="M248 375 L417 375 Q425 375 425 383 L425 439 Q425 447 433 447 L702 447" fill="none" stroke="#c79200" stroke-width="2.5" stroke-linecap="butt"/>
@@ -211,11 +211,11 @@ text{font-family:'Segoe UI',Roboto,Arial,sans-serif;font-size:14px;fill:#1b1f24}
 <text x="1195" y="943" class="">GND</text>
 <path d="M1185 1000H1171" stroke="#1b1f24" stroke-width="3"/><rect x="1135" y="990" width="36" height="20" rx="10" fill="#1b1f24"/><text x="1153.0" y="1004.5" class="p w c">GND</text>
 <text x="1195" y="1022" class="m">terra comum: ligue aqui o GND da ESP32</text>
-<path d="M896 440 L1072 440 Q1080 440 1080 432 L1080 178 Q1080 170 1088 170 L1330 170" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="butt"/><path d="M896 440 L1072 440 Q1080 440 1080 432 L1080 178 Q1080 170 1088 170 L1330 170" fill="none" stroke="#d02f2f" stroke-width="4" stroke-linecap="butt"/>
+<path d="M896 440 L1072 440 Q1080 440 1080 432 L1080 178 Q1080 170 1088 170 L1330 170" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="butt"/><path d="M896 440 L1072 440 Q1080 440 1080 432 L1080 178 Q1080 170 1088 170 L1330 170" fill="none" stroke="#d6249f" stroke-width="4" stroke-linecap="butt"/>
 <path d="M1000 390 L1330 390" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="butt"/><path d="M1000 390 L1330 390" fill="none" stroke="#d02f2f" stroke-width="4" stroke-linecap="butt"/>
 <text x="1105" y="380" class="m c">direto (não medido)</text>
 <rect x="1213" y="379" width="54" height="22" rx="5" fill="#fff" stroke="#1b1f24" stroke-width="1.5"/><path d="M1213 390H1267" stroke="#d02f2f" stroke-width="2"/><text x="1240" y="372" class="m c">fusível 3 A</text>
-<path d="M1450 820 L1450 773 Q1450 765 1442 765 L1193 765 Q1185 765 1185 773 L1185 820" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="butt"/><path d="M1450 820 L1450 773 Q1450 765 1442 765 L1193 765 Q1185 765 1185 773 L1185 820" fill="none" stroke="#d02f2f" stroke-width="4" stroke-linecap="butt"/>
+<path d="M1450 820 L1450 773 Q1450 765 1442 765 L1193 765 Q1185 765 1185 773 L1185 820" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="butt"/><path d="M1450 820 L1450 773 Q1450 765 1442 765 L1193 765 Q1185 765 1185 773 L1185 820" fill="none" stroke="#009e9e" stroke-width="4" stroke-linecap="butt"/>
 <text x="1318" y="755" class="m c">direto (não medido)</text>
 <path d="M1000 390 L1000 390 Q1000 390 1000 398 L1000 877 Q1000 885 1008 885 L1080 885" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="butt"/><path d="M1000 390 L1000 390 Q1000 390 1000 398 L1000 877 Q1000 885 1008 885 L1080 885" fill="none" stroke="#d02f2f" stroke-width="4" stroke-linecap="butt"/>
 <path d="M896 520 L1000 520" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="butt"/><path d="M896 520 L1000 520" fill="none" stroke="#d02f2f" stroke-width="4" stroke-linecap="butt"/>
@@ -226,14 +226,18 @@ text{font-family:'Segoe UI',Roboto,Arial,sans-serif;font-size:14px;fill:#1b1f24}
 <text x="1460" y="943" class="t">−</text>
 <text x="990" y="800" class="m e">nó BAT+</text>
 <path d="M60 1092h30" stroke="#d02f2f" stroke-width="5"/>
-<text x="98" y="1097" class="m">positivo</text>
-<path d="M194 1092h30" stroke="#1b1f24" stroke-width="5"/>
-<text x="232" y="1097" class="m">negativo / GND</text>
-<path d="M376 1092h30" stroke="#1f6fd1" stroke-width="5"/>
-<text x="414" y="1097" class="m">SDA</text>
-<path d="M470 1092h30" stroke="#c79200" stroke-width="5"/>
-<text x="508" y="1097" class="m">SCL</text>
-<path d="M564 1092h30" stroke="#16825d" stroke-width="5"/>
-<text x="602" y="1097" class="m">aviso do receptor</text>
-<text x="780" y="1097" class="m">Etiquetas coloridas iguais (3V3, GND…) são ligadas entre si. </text>
+<text x="98" y="1097" class="m">BAT+</text>
+<path d="M150 1092h30" stroke="#d6249f" stroke-width="5"/>
+<text x="188" y="1097" class="m">+ receptor</text>
+<path d="M282 1092h30" stroke="#009e9e" stroke-width="5"/>
+<text x="320" y="1097" class="m">+ painéis</text>
+<path d="M407 1092h30" stroke="#1b1f24" stroke-width="5"/>
+<text x="445" y="1097" class="m">negativo / GND</text>
+<path d="M567 1092h30" stroke="#1f6fd1" stroke-width="5"/>
+<text x="605" y="1097" class="m">SDA</text>
+<path d="M650 1092h30" stroke="#c79200" stroke-width="5"/>
+<text x="688" y="1097" class="m">SCL</text>
+<path d="M733 1092h30" stroke="#16825d" stroke-width="5"/>
+<text x="771" y="1097" class="m">aviso do receptor</text>
+<text x="924" y="1097" class="m">Etiquetas iguais são ligadas entre si. </text>
 </svg>

@@ -7,7 +7,7 @@ text{font-family:'Segoe UI',Roboto,Arial,sans-serif;font-size:14px;fill:#1b1f24}
 <rect width="1200" height="440" rx="14" fill="#fff"/>
 <text x="40" y="46" class="h">Medidor de energia do receptor</text>
 <text x="40" y="72" class="m">Os círculos amarelos são os pontos medidos.</text>
-<defs><marker id="ad02f2f" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d02f2f"/></marker><marker id="a1f6fd1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f6fd1"/></marker><marker id="a16825d" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#16825d"/></marker></defs>
+<defs><marker id="ad02f2f" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d02f2f"/></marker><marker id="a009e9e" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#009e9e"/></marker><marker id="a8b4a1f" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8b4a1f"/></marker><marker id="ad6249f" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d6249f"/></marker><marker id="a1f6fd1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f6fd1"/></marker><marker id="a16825d" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#16825d"/></marker></defs>
 <rect x="40" y="120" width="170" height="90" rx="8" fill="#fdf3dc" stroke="#6b7280" stroke-width="1.5"/>
 <text x="125.0" y="170.0" class="t c">Painel solar</text>
 <rect x="330" y="120" width="170" height="90" rx="8" fill="#fdf3dc" stroke="#6b7280" stroke-width="1.5"/>
@@ -19,9 +19,10 @@ text{font-family:'Segoe UI',Roboto,Arial,sans-serif;font-size:14px;fill:#1b1f24}
 <rect x="620" y="270" width="170" height="90" rx="8" fill="#eef3fb" stroke="#6b7280" stroke-width="1.5"/>
 <text x="705.0" y="311.0" class="t c">Receptor</text>
 <text x="705.0" y="330.0" class="m c">de radiossondas</text>
-<path d="M210 165L326 165" stroke="#d02f2f" stroke-width="4" marker-end="url(#ad02f2f)"/>
-<path d="M500 165L616 165" stroke="#d02f2f" stroke-width="4" marker-end="url(#ad02f2f)"/>
-<path d="M545 165V315H616" stroke="#d02f2f" stroke-width="4" fill="none" marker-end="url(#ad02f2f)"/>
+<path d="M210 165L326 165" stroke="#009e9e" stroke-width="4" marker-end="url(#a009e9e)"/>
+<path d="M500 165H545" stroke="#d02f2f" stroke-width="4"/>
+<path d="M545 165L616 165" stroke="#8b4a1f" stroke-width="4" marker-end="url(#a8b4a1f)"/>
+<path d="M545 165V315H616" stroke="#d6249f" stroke-width="4" fill="none" marker-end="url(#ad6249f)"/>
 <circle cx="545" cy="165" r="6" fill="#d02f2f" stroke="none" stroke-width="0"/>
 <circle cx="262" cy="165" r="17" fill="#ffe08a" stroke="#1b1f24" stroke-width="2"/>
 <text x="262" y="170.5" class="t c">1</text>

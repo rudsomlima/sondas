@@ -97,10 +97,10 @@ def ina3221(x, y, placa="#20242b"):
 INA228_PINOS = ("VIN", "GND", "SCL", "SDA", "VBUS", "VIN−", "VIN+", "ALRT")
 
 
-def ina228(x, y, nome="INA228", ponte=True):
+def ina228(x, y, nome="INA228", ponte=VERMELHO):
     """Vista de frente, girada 90° para a direita (parafusos à direita). 220 x 200.
 
-    `ponte`: fio curto entre os parafusos VBUS e VIN− (a placa lê a tensão por ele).
+    `ponte`: fio curto entre os parafusos VBUS e VIN− (a placa lê a tensão por ele); o valor é a cor do fio, a mesma da ligação do VIN−.
     """
     o = [caixa(x, y, 220, 200, "#20242b", "#0d1015", 12)]
     o += [circulo(x + a, y + b, 8, "#fff", "#c9a227", 3) for a, b in ((196, 20), (196, 180))]
@@ -122,7 +122,7 @@ def ina228(x, y, nome="INA228", ponte=True):
               texto(x + 166, py + 4.5, p, "p w e") if p != "VBUS" else ""]
     if ponte:
         a, b = pinos["VIN−"], pinos["VBUS"]
-        o.append(fio([a, (x + 240, a[1]), (x + 240, b[1]), b], VERMELHO, 3))
+        o.append(fio([a, (x + 240, a[1]), (x + 240, b[1]), b], ponte, 3))
     return o, pinos
 
 

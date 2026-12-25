@@ -38,6 +38,12 @@ X_NO, X_REC, X_BAT, X_IN = 1000, 1080, 1130, 1185  # corredores dos fios de pot�
 
 
 # ── Lado esquerdo: ESP32-S3, tela e fio do receptor ────────────────────────
+# Uma cor para cada ligação de potência; o vermelho é só o BAT+.
+COR_RECEPTOR, COR_BATERIA, COR_PAINEL = "#d6249f", "#8b4a1f", "#009e9e"
+COR_CARREGADOR = COR_MENOS_PAINEL = "#6b7f12"
+COR_MEDICAO = "#7c8594"
+
+
 def controle(tipo_tela, comutado=False):
     usados = {INA_SDA, INA_SCL, RECEPTOR}
     usados |= set(OLED.values()) if tipo_tela == "oled" else set(TFT.values()) | {BLK}
@@ -78,12 +84,22 @@ def i2c(s3, sensor, vcc):
     return o + [etiqueta(*sensor[vcc], "3V3"), etiqueta(*sensor["GND"], "GND")]
 
 
-def legenda(extra=""):
-    o, x = [], 60
-    for cor, s in ((VERMELHO, "positivo"), (PRETO, "negativo / GND"), (AZUL, "SDA"), (AMARELO, "SCL"), (VERDE, "aviso do receptor")):
+def legenda(corpo, extra="", comutado=False):
+    """Só entram as cores que aparecem no desenho."""
+    if comutado:
+        cores = ((VERMELHO, "BAT+"), (COR_PAINEL, "+ painéis"), (COR_RECEPTOR, "− receptor"), (COR_BATERIA, "− bateria"),
+                 (COR_MENOS_PAINEL, "− painéis"), (COR_MEDICAO, "medição (VIN+)"))
+    else:
+        cores = ((VERMELHO, "BAT+"), (COR_RECEPTOR, "+ receptor"), (COR_BATERIA, "+ bateria"), (COR_PAINEL, "+ painéis"),
+                 (COR_CARREGADOR, "IN+ do carregador"))
+    cores += ((PRETO, "negativo / GND"), (AZUL, "SDA"), (AMARELO, "SCL"), (VERDE, "aviso do receptor"))
+    desenho, o, x = "".join(corpo), [], 60
+    for cor, s in cores:
+        if f'stroke="{cor}"' not in desenho:
+            continue
         o += [f'<path d="M{x} 1092h30" stroke="{cor}" stroke-width="5"/>', texto(x + 38, 1097, s, "m")]
-        x += 70 + 8 * len(s)
-    return o + [texto(x + 10, 1097, "Etiquetas coloridas iguais (3V3, GND…) são ligadas entre si. " + extra, "m")]
+        x += 62 + 7 * len(s)
+    return o + [texto(x + 10, 1097, "Etiquetas iguais são ligadas entre si. " + extra, "m")]
 
 
 # ── Lado direito: potência com medição no positivo ─────────────────────────
@@ -110,14 +126,14 @@ def positivos(ligacoes):
     direto = "direto (não medido)"
     if RECEP in ligacoes:
         mais, menos = ligacoes[RECEP]
-        o.append(fio([menos, (X_REC, menos[1]), (X_REC, 170), (1330, 170)], VERMELHO, 4))
+        o.append(fio([menos, (X_REC, menos[1]), (X_REC, 170), (1330, 170)], COR_RECEPTOR, 4))
         no_bat.append(mais)
     else:
         o += [fio([(X_NO, 170), (1330, 170)], VERMELHO, 4), texto(1165, 160, direto, "m c")]
         no_bat.append((X_NO, 170))
     if BATERIA in ligacoes:
         mais, menos = ligacoes[BATERIA]
-        o.append(fio([menos, (X_BAT, menos[1]), (X_BAT, 390), (1330, 390)], VERMELHO, 4))
+        o.append(fio([menos, (X_BAT, menos[1]), (X_BAT, 390), (1330, 390)], COR_BATERIA, 4))
         no_bat.append(mais)
     else:
         o += [fio([(X_NO, 390), (1330, 390)], VERMELHO, 4), texto(1105, 380, direto, "m c")]
@@ -125,10 +141,10 @@ def positivos(ligacoes):
     o.append(fusivel(1240, 390))
     if PAINEL in ligacoes:
         mais, menos = ligacoes[PAINEL]
-        o += [fio([menos, (X_IN, menos[1]), (X_IN, 820)], VERMELHO, 4),
-              fio([mais, (1450, mais[1]), (1450, 820)], VERMELHO, 4)]
+        o += [fio([menos, (X_IN, menos[1]), (X_IN, 820)], COR_CARREGADOR, 4),
+              fio([mais, (1450, mais[1]), (1450, 820)], COR_PAINEL, 4)]
     else:
-        o += [fio([(1450, 820), (1450, 765), (X_IN, 765), (X_IN, 820)], VERMELHO, 4), texto(1318, 755, direto, "m c")]
+        o += [fio([(1450, 820), (1450, 765), (X_IN, 765), (X_IN, 820)], COR_PAINEL, 4), texto(1318, 755, direto, "m c")]
     # nó da bateria: BAT+ do carregador e tudo que sai dele
     topo = min(no_bat, key=lambda p: p[1])
     o.append(fio([topo, (X_NO, topo[1]), (X_NO, 885), (1080, 885)], VERMELHO, 4))
@@ -166,7 +182,8 @@ def com_ina228(tipo_tela, canais):
     else:
         lugares = {canais[0]: 380}
     for c, y in lugares.items():
-        placa, p = ina228(690, y, f"nº {c + 1}" if len(canais) == 3 else "INA228")
+        placa, p = ina228(690, y, f"nº {c + 1}" if len(canais) == 3 else "INA228",
+                          ponte={RECEP: COR_RECEPTOR, BATERIA: COR_BATERIA, PAINEL: COR_CARREGADOR}[c])
         o += placa
         if len(canais) == 3:
             o.append(texto(792, y + 76, ("0x40", "0x41", "0x44")[c], "p w c"))
@@ -188,7 +205,7 @@ def com_comutador(tipo_tela):
         for gpio, nome in ((SERIE[c], f"S{c + 1}"), (DIRETO[c], f"D{c + 1}")):
             x, y = s3[gpio]
             o.append(etiqueta(x, y, nome, "d" if x > 160 else "e", VERDE if nome[0] == "S" else ROXO))
-    o.append(etiqueta(*s3[V_PAINEL], "VP", "e", "#0e7490"))
+    o.append(etiqueta(*s3[V_PAINEL], "VP", "e", COR_PAINEL))
     placa, p = ina228(690, 380, ponte=False)
     o += placa + i2c(s3, p, "VIN")
     o += (equipamento(1330, 110, 210, 130, "Receptor", ["TTGO LoRa32", "conector da bateria"])
@@ -198,21 +215,22 @@ def com_comutador(tipo_tela):
     # positivos, direto
     o += [fio([(1255, 820), (1255, 150), (1330, 150)], VERMELHO, 4),
           fio([(1255, 370), (1330, 370)], VERMELHO, 4), fusivel(1293, 370), no(1255, 370, VERMELHO),
-          fio([(1420, 820), (1420, 770), (1140, 770), (1140, 820)], VERMELHO, 4),
-          etiqueta(1255, 735, "BAT+", "d"), etiqueta(1420, 795, "VP", "e", "#0e7490")]
+          fio([(1420, 820), (1420, 770), (1140, 770), (1140, 820)], COR_PAINEL, 4),
+          etiqueta(1255, 735, "BAT+", "d"), etiqueta(1420, 795, "VP", "e", COR_PAINEL)]
     # negativos: cada um entra numa chave
     corredor_m, corredor_g = 1030, 985
     for c, y in ((RECEP, 150), (BATERIA, 380), (PAINEL, 610)):
+        cor = {RECEP: COR_RECEPTOR, BATERIA: COR_BATERIA, PAINEL: COR_MENOS_PAINEL}[c]
         meio = y + 50
-        o.append(fio([(1500, 820), (1500, meio), (1230, meio)] if c == PAINEL else [(1330, meio), (1230, meio)], PRETO, 4))
-        o += [fio([(1080, y + 30), (corredor_m, y + 30)], VERDE, 4), fio([(1080, y + 60), (corredor_g, y + 60)], PRETO, 4),
+        o.append(fio([(1500, 820), (1500, meio), (1230, meio)] if c == PAINEL else [(1330, meio), (1230, meio)], cor, 4))
+        o += [fio([(1080, y + 30), (corredor_m, y + 30)], COR_MEDICAO, 4), fio([(1080, y + 60), (corredor_g, y + 60)], PRETO, 4),
               caixa(1080, y, 150, 100, "#e9f5ef", "#16825d"), texto(1155, y + 24, f"Chave {c + 1}", "t c"),
               texto(1155, y + 43, NOMES[c], "m c"),
               texto(1088, y + 64, f"S{c + 1} (GPIO{SERIE[c]}): mede", "p"),
               texto(1088, y + 84, f"D{c + 1} (GPIO{DIRETO[c]}): abre", "p")]
     menos, mais = p["VIN−"], p["VIN+"]
-    o += [fio([(1080, 180), (corredor_m, 180), (corredor_m, 640), (1080, 640)], VERDE, 4), fio([mais, (corredor_m, mais[1])], VERDE, 4),
-          no(corredor_m, mais[1], VERDE), no(corredor_m, 410, VERDE),
+    o += [fio([(1080, 180), (corredor_m, 180), (corredor_m, 640), (1080, 640)], COR_MEDICAO, 4), fio([mais, (corredor_m, mais[1])], COR_MEDICAO, 4),
+          no(corredor_m, mais[1], COR_MEDICAO), no(corredor_m, 410, COR_MEDICAO),
           fio([(1080, 210), (corredor_g, 210), (corredor_g, 885), (1080, 885)], PRETO, 4), fio([menos, (corredor_g, menos[1])], PRETO, 4),
           no(corredor_g, menos[1], PRETO), no(corredor_g, 670, PRETO),
           etiqueta(corredor_g, 850, "GND"), etiqueta(*p["VBUS"], "BAT+", "d"),
@@ -262,7 +280,7 @@ def circuito_chave():
     # divisor da tensão do painel
     o += [caixa(40, 530, 380, 200, "#f8fafc", "#cbd5e1"), texto(60, 558, "Tensão do painel (uma vez só)", "t"),
           f([(130, 590), (130, 700)]), texto(130, 584, "painéis +", "m c"), resistor(130, 622, "100 kΩ", True),
-          f([(130, 652), (250, 652)], "#0e7490"), no(130, 652, "#0e7490"), texto(258, 657, f"VP → GPIO{V_PAINEL}", "t"),
+          f([(130, 652), (250, 652)], COR_PAINEL), no(130, 652, COR_PAINEL), texto(258, 657, f"VP → GPIO{V_PAINEL}", "t"),
           resistor(130, 680, "47 kΩ", True), terra(130, 716)]
     linhas = [("", "Dn", "Sn", "QD", "QS", "Corrente passa por"),
               ("Medidor sem energia", "0", "0", "ligado", "aberto", "caminho direto"),
@@ -426,11 +444,12 @@ def visao_geral():
     seta = lambda x1, y1, x2, y2, c, s="": (f'<path d="M{x1} {y1}L{x2} {y2}" stroke="{c}" stroke-width="4" marker-end="url(#a{c[1:]})"/>'  # noqa: E731
                                            + (texto((x1 + x2) / 2, (y1 + y2) / 2 - 10, s, "m c") if s else ""))
     o = ["<defs>" + "".join(f'<marker id="a{c[1:]}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto">'
-                            f'<path d="M0 0L10 5L0 10z" fill="{c}"/></marker>' for c in (VERMELHO, AZUL, VERDE)) + "</defs>"]
+                            f'<path d="M0 0L10 5L0 10z" fill="{c}"/></marker>' for c in (VERMELHO, COR_PAINEL, COR_BATERIA, COR_RECEPTOR, AZUL, VERDE)) + "</defs>"]
     o += equipamento(40, 120, 170, 90, "Painel solar", [], "#fdf3dc") + equipamento(330, 120, 170, 90, "Carregador", ["CN3761"], "#fdf3dc")
     o += equipamento(620, 120, 170, 90, "Bateria", ["1 célula"]) + equipamento(620, 270, 170, 90, "Receptor", ["de radiossondas"])
-    o += [seta(210, 165, 326, 165, VERMELHO), seta(500, 165, 616, 165, VERMELHO),
-          f'<path d="M545 165V315H616" stroke="{VERMELHO}" stroke-width="4" fill="none" marker-end="url(#a{VERMELHO[1:]})"/>', no(545, 165, VERMELHO)]
+    o += [seta(210, 165, 326, 165, COR_PAINEL), f'<path d="M500 165H545" stroke="{VERMELHO}" stroke-width="4"/>',
+          seta(545, 165, 616, 165, COR_BATERIA),
+          f'<path d="M545 165V315H616" stroke="{COR_RECEPTOR}" stroke-width="4" fill="none" marker-end="url(#a{COR_RECEPTOR[1:]})"/>', no(545, 165, VERMELHO)]
     for x, y, n in ((262, 165, "1"), (575, 165, "2"), (575, 315, "3")):
         o += [circulo(x, y, 17, "#ffe08a", PRETO, 2), texto(x, y + 5.5, n, "t c")]
     o += [caixa(40, 270, 460, 90, "#e9f5ef", VERDE), texto(270, 308, "Medidor: ESP32-S3 + sensor + tela", "t c"),
@@ -448,15 +467,15 @@ def gerar(pasta):
     telas = {"oled": "tela OLED", "tft": "display TFT"}
     unidade = {"painel": PAINEL, "bateria": BATERIA, "receptor": RECEP}
     for t, nome in telas.items():
-        def desenho(arquivo, titulo, sub, corpo, extra=""):
-            salvar(pasta / f"{arquivo}-{t}.svg", f"{titulo} + {nome}", W, H, corpo + legenda(extra), sub)
+        def desenho(arquivo, titulo, sub, corpo, comutado=False):
+            salvar(pasta / f"{arquivo}-{t}.svg", f"{titulo} + {nome}", W, H, corpo + legenda(corpo, comutado=comutado), sub)
         desenho("ina3221", "INA3221", "Os três canais ao mesmo tempo. Fios de potência de 0,5 mm² ou mais; os de sinal, até 20 cm.", com_ina3221(t))
         desenho("ina228x3", "Três placas INA228", "Endereço no verso: nº 1 sem solda, nº 2 com A0 fechado, nº 3 com A1 fechado.", com_ina228(t, (0, 1, 2)))
         for quem, c in unidade.items():
             desenho(f"ina228-{quem}", f"Uma INA228 medindo {'a' if c == BATERIA else 'o'} {quem}",
                     "Escolha o mesmo item na tela “A placa mede”. Desligue painel e bateria antes de mudar a placa de lugar.", com_ina228(t, (c,)))
         desenho("ina228-comutado", "Uma INA228 comutada por MOSFETs",
-                "A corrente é medida nos negativos. O circuito de cada chave está em comutador.svg.", com_comutador(t))
+                "A corrente é medida nos negativos. O circuito de cada chave está em comutador.svg.", com_comutador(t), comutado=True)
     salvar(pasta / "comutador.svg", "Circuito de uma chave do comutador", 1590, 760, circuito_chave())
     salvar(pasta / "pinagem-ina3221.svg", "Pinagem: INA3221", 1200, 710, pinagem_ina3221())
     salvar(pasta / "pinagem-ina228.svg", "Pinagem: INA228 (Adafruit 5832)", 1200, 570, pinagem_ina228())
