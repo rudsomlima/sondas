@@ -18,3 +18,7 @@ next-env.d.ts
 .env*
 
 .data/
+
+# gerados localmente
+graphify-out/
+compile_commands.json
